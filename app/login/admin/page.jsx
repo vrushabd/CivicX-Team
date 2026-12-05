@@ -69,11 +69,11 @@ export default function AdminLogin() {
     <div className="min-h-screen bg-[#F6F4EF] text-[#141A16] flex flex-col">
       <header className="border-b border-[#E2DDD3] bg-[#F6F4EF]">
         <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 bg-[#1A5E3B] rounded-lg flex items-center justify-center text-white">
-              <Leaf className="w-4 h-4" />
+          <Link href="/" className="flex items-center gap-3 group">
+            <div className="w-10 h-10 bg-[#1A5E3B] rounded-xl flex items-center justify-center text-white shadow-sm">
+              <Leaf className="w-5 h-5" />
             </div>
-            <span className="text-base font-semibold tracking-tight text-[#141A16]">PickUpNow</span>
+            <span className="text-lg font-bold tracking-tight text-[#141A16]">PickUpNow</span>
           </Link>
           <Link href="/" className="inline-flex items-center text-sm font-medium text-[#57605A] hover:text-[#141A16] transition-colors group">
             <ArrowLeft className="w-4 h-4 mr-1.5 group-hover:-translate-x-0.5 transition-transform" />

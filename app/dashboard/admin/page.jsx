@@ -372,11 +372,11 @@ export default function AdminDashboard() {
       <header className="sticky top-0 z-50 border-t-2 border-t-[#1E3A8A] border-b border-[#E2DDD3] bg-white/95 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="w-8 h-8 bg-[#1A5E3B] rounded-lg flex items-center justify-center text-white">
-                <Leaf className="w-4 h-4" />
+            <div className="flex items-center gap-2.5 shrink-0">
+              <div className="w-10 h-10 bg-[#1A5E3B] rounded-xl flex items-center justify-center text-white shadow-sm">
+                <Leaf className="w-5 h-5" />
               </div>
-              <span className="text-sm font-semibold text-[#141A16] hidden sm:inline">PickUpNow</span>
+              <span className="text-lg font-bold tracking-tight text-[#141A16] hidden sm:inline">PickUpNow</span>
             </div>
             <span className="text-[#D8D2C5] hidden sm:inline">/</span>
             <div className="min-w-0">
