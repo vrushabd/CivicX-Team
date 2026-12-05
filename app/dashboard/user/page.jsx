@@ -19,7 +19,7 @@ import {
 import { NotificationSystem } from "@/components/notifications/notification-system"
 import { ComplaintModal } from "@/components/complaint-modal"
 import { BeforeAfterSlider, formatResolutionTime } from "@/components/before-after-slider"
-import { Plus, MapPin, Clock, CheckCircle, AlertCircle, LogOut, Leaf, Search, RefreshCw, Eye, ExternalLink, Copy, Check, Calendar, ThumbsUp, Map as MapIcon, Award } from "lucide-react"
+import { Plus, MapPin, Clock, CheckCircle, AlertCircle, LogOut, Leaf, Search, RefreshCw, Eye, ExternalLink, Copy, Check, Calendar, ThumbsUp, Map as MapIcon } from "lucide-react"
 import { getUserReports, getReports, confirmReport, getReportConfirmations } from "@/lib/data-service"
 
 const CommunityMap = nextDynamic(() => import("@/components/map/AdminMap"), {
@@ -210,39 +210,6 @@ export default function UserDashboard() {
             </div>
           </div>
         </div>
-
-        {/* Civic Impact & Achievement Badges */}
-        {(() => {
-          const confirmedCount = Object.values(confirmations).filter((c) => userEmail && c.users?.includes(userEmail)).length
-          const completedCount = reports.filter((r) => r.status === "completed").length
-          const badges = [
-            { id: "first", label: "First Reporter", unlocked: reports.length >= 1, color: "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]" },
-            { id: "clean", label: "Clean Street", unlocked: completedCount >= 1, color: "bg-[#EFF6FF] text-[#1E40AF] border-[#BFDBFE]" },
-            { id: "helper", label: "Community Helper", unlocked: confirmedCount >= 1, color: "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]" },
-            { id: "watcher", label: "Active Watcher (3+)", unlocked: reports.length >= 3, color: "bg-[#F3E8FF] text-[#6B21A8] border-[#E9D5FF]" },
-          ]
-          return (
-            <div className="bg-white border border-[#E2DDD3] rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#141A16]">
-                <Award className="w-4 h-4 text-[#D97706]" />
-                <span>Civic Impact Badges</span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {badges.map((b) => (
-                  <span
-                    key={b.id}
-                    className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-opacity ${
-                      b.unlocked ? b.color : "bg-[#FAF9F6] text-[#8A928C] border-[#E2DDD3] opacity-60"
-                    }`}
-                  >
-                    {b.unlocked ? "★ " : "○ "}
-                    {b.label}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )
-        })()}
 
         {/* Tabs: My Reports vs Community Map */}
         <Tabs defaultValue="my-reports" className="space-y-6">
