@@ -67,7 +67,7 @@ export async function POST(req) {
     while (attempts < maxAttempts) {
       try {
         const { object } = await generateObject({
-          model: google("gemini-1.5-flash"), // Using Gemini Flash for vision tasks
+          model: google("gemini-3.5-flash-lite"), // Using Gemini 3.5 Flash Lite for vision tasks
           schema: imageValidationSchema,
           messages: [
             {

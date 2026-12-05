@@ -69,15 +69,15 @@ export function ComplaintModal({ userEmail, report }) {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button variant="destructive" className="gap-2">
+                <Button variant="outline" size="sm" className="gap-2 border-[#D8D2C5] bg-white text-[#991B1B] hover:bg-[#FEF2F2] hover:border-[#FECACA] hover:text-[#991B1B]">
                     <MessageSquare className="w-4 h-4" />
-                    File Complaint
+                    <span className="hidden sm:inline">File Complaint</span>
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px] bg-slate-800 border-slate-700 text-white">
+            <DialogContent className="sm:max-w-[425px] bg-white border-[#E2DDD3] text-[#141A16]">
                 <DialogHeader>
-                    <DialogTitle>File a Complaint</DialogTitle>
-                    <DialogDescription className="text-slate-400">
+                    <DialogTitle className="font-display text-xl font-medium text-[#141A16]">File a Complaint</DialogTitle>
+                    <DialogDescription className="text-[#57605A]">
                         Describe your issue below. We will review it and get back to you via email.
                     </DialogDescription>
                 </DialogHeader>
@@ -85,7 +85,7 @@ export function ComplaintModal({ userEmail, report }) {
                     <Textarea
                         id="complaint"
                         placeholder="Type your complaint here..."
-                        className="min-h-[150px] bg-slate-900 border-slate-600 text-white placeholder:text-slate-500"
+                        className="min-h-[150px] bg-white border-[#D8D2C5] text-[#141A16] placeholder:text-[#8A928C] focus-visible:border-[#1A5E3B]"
                         value={complaint}
                         onChange={(e) => setComplaint(e.target.value)}
                     />
@@ -94,7 +94,7 @@ export function ComplaintModal({ userEmail, report }) {
                     <Button
                         onClick={handleSubmit}
                         disabled={isSubmitting}
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white w-full sm:w-auto"
+                        className="bg-[#1A5E3B] hover:bg-[#14492D] text-white w-full sm:w-auto"
                     >
                         {isSubmitting ? (
                             "Sending..."

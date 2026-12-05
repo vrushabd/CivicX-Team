@@ -1,16 +1,32 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { GeistSans } from "geist/font/sans"
-import { GeistMono } from "geist/font/mono"
+import { Instrument_Sans, Newsreader, JetBrains_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 
 import { Suspense } from "react"
 import "./globals.css"
 
+const instrumentSans = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+})
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+})
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+})
+
 export const metadata: Metadata = {
-  title: "CivicReport - Municipal Issue Reporting",
-  description: "Report and track civic issues like garbage in your community",
-  generator: "v0.app",
+  title: "PickUpNow — Municipal Issue Reporting",
+  description: "Report and track civic waste and neighborhood maintenance issues in real time.",
 }
 
 export default function RootLayout({
@@ -20,8 +36,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable}`}>
-        <Suspense fallback={<div>Loading...</div>}>
+      <body className={`font-sans antialiased bg-[#F6F4EF] text-[#141A16] ${instrumentSans.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}>
+        <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#F6F4EF] text-[#57605A] text-sm">Loading...</div>}>
           {children}
         </Suspense>
         <Analytics />

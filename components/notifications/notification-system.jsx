@@ -94,31 +94,31 @@ export function NotificationSystem({ userEmail, userRole }) {
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="relative bg-transparent">
+        <Button variant="outline" size="sm" className="relative bg-white border-[#D8D2C5] text-[#141A16] hover:bg-[#EDE9E0]">
           <Bell className="w-4 h-4" />
           {unreadCount > 0 && (
-            <Badge className="absolute -top-2 -right-2 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs bg-red-500">
+            <Badge className="absolute -top-2 -right-2 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs bg-[#B91C1C] text-white">
               {unreadCount > 9 ? "9+" : unreadCount}
             </Badge>
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-80 p-0 bg-slate-800 border-slate-700 text-white z-[100]" align="end">
-        <div className="p-4 border-b">
-          <h3 className="font-semibold">Notifications</h3>
-          {unreadCount > 0 && <p className="text-sm text-muted-foreground">{unreadCount} unread</p>}
+      <PopoverContent className="w-80 p-0 bg-white border-[#E2DDD3] text-[#141A16] shadow-[0_8px_24px_rgba(20,26,22,0.1)] z-[100]" align="end">
+        <div className="p-4 border-b border-[#E2DDD3] bg-[#FAF9F6]">
+          <h3 className="font-semibold text-[#141A16]">Notifications</h3>
+          {unreadCount > 0 && <p className="text-xs text-[#57605A] mt-0.5 tabular-nums">{unreadCount} unread</p>}
         </div>
         <div className="max-h-96 overflow-y-auto">
           {notifications.length === 0 ? (
-            <div className="p-4 text-center text-muted-foreground">
-              <Bell className="w-8 h-8 mx-auto mb-2 opacity-50" />
-              <p>No notifications yet</p>
+            <div className="p-6 text-center text-[#57605A]">
+              <Bell className="w-7 h-7 mx-auto mb-2 opacity-40" />
+              <p className="text-sm">No notifications yet</p>
             </div>
           ) : (
             notifications.slice(0, 10).map((notification) => (
               <div
                 key={notification.id}
-                className={`p-4 border-b hover:bg-muted/50 transition-colors cursor-pointer group relative ${!notification.read ? "bg-blue-50/50 dark:bg-blue-950/20" : ""
+                className={`p-4 border-b border-[#E2DDD3] hover:bg-[#FAF9F6] transition-colors cursor-pointer group relative ${!notification.read ? "bg-[#E5EFE8]/45" : ""
                   }`}
                 onClick={() => !notification.read && handleMarkAsRead(notification.id)}
               >

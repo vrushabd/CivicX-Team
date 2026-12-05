@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Users, ArrowLeft, AlertCircle, Leaf } from "lucide-react"
+import { ArrowLeft, Leaf } from "lucide-react"
 import { authService } from "@/lib/auth-service"
 
 export default function SignUpPage() {
@@ -41,99 +41,100 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-[#0f172a] to-black flex items-center justify-center p-4">
-      <div className="absolute top-6 left-6 flex items-center gap-2 group cursor-pointer">
-        <div className="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-110 transition-transform duration-300">
-          <Leaf className="w-6 h-6 text-white" />
+    <div className="min-h-screen bg-[#F6F4EF] text-[#141A16] flex flex-col">
+      <header className="border-b border-[#E2DDD3] bg-[#F6F4EF]">
+        <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <div className="w-8 h-8 bg-[#1A5E3B] rounded-lg flex items-center justify-center text-white">
+              <Leaf className="w-4 h-4" />
+            </div>
+            <span className="text-base font-semibold tracking-tight text-[#141A16]">PickUpNow</span>
+          </Link>
+          <Link href="/" className="inline-flex items-center text-sm font-medium text-[#57605A] hover:text-[#141A16] transition-colors group">
+            <ArrowLeft className="w-4 h-4 mr-1.5 group-hover:-translate-x-0.5 transition-transform" />
+            Back to Home
+          </Link>
         </div>
-        <span className="text-xl font-bold tracking-tight text-white group-hover:text-emerald-400 transition-colors">PickUpNow</span>
-      </div>
+      </header>
 
-      <div className="w-full max-w-md animate-in fade-in zoom-in duration-500">
-        <Link href="/" className="inline-flex items-center text-slate-400 hover:text-white mb-8 transition-colors group">
-          <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
-          Back to Home
-        </Link>
+      <div className="flex-1 flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md">
+          <Card className="bg-white border-[#E2DDD3] shadow-[0_4px_20px_rgba(20,26,22,0.06)] rounded-xl overflow-hidden">
+            <CardHeader className="bg-[#1A5E3B] text-white pb-5 pt-6">
+              <CardTitle className="font-display text-2xl font-medium text-white tracking-tight">Citizen Sign Up</CardTitle>
+              <CardDescription className="text-white/85 text-sm">
+                Create an account to report civic issues in your neighborhood.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="name" className="text-[#141A16] text-sm font-medium">Full Name</Label>
+                  <Input
+                    id="name"
+                    type="text"
+                    placeholder="John Doe"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="bg-white border-[#D8D2C5] text-[#141A16] placeholder:text-[#8A928C] focus-visible:border-[#1A5E3B] focus-visible:ring-[#1A5E3B]/20 h-11"
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="email" className="text-[#141A16] text-sm font-medium">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="name@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="bg-white border-[#D8D2C5] text-[#141A16] placeholder:text-[#8A928C] focus-visible:border-[#1A5E3B] focus-visible:ring-[#1A5E3B]/20 h-11"
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="password" className="text-[#141A16] text-sm font-medium">Password</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="bg-white border-[#D8D2C5] text-[#141A16] placeholder:text-[#8A928C] focus-visible:border-[#1A5E3B] focus-visible:ring-[#1A5E3B]/20 h-11"
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="confirmPassword" className="text-[#141A16] text-sm font-medium">Confirm Password</Label>
+                  <Input
+                    id="confirmPassword"
+                    type="password"
+                    placeholder="••••••••"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="bg-white border-[#D8D2C5] text-[#141A16] placeholder:text-[#8A928C] focus-visible:border-[#1A5E3B] focus-visible:ring-[#1A5E3B]/20 h-11"
+                    required
+                  />
+                </div>
 
-        <Card className="bg-slate-900/40 backdrop-blur-xl border-white/10 shadow-2xl shadow-emerald-900/20 overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-transparent opacity-50" />
-          <CardHeader className="text-center relative z-10 pb-2">
-            <div className="mx-auto w-16 h-16 bg-slate-800/50 rounded-2xl flex items-center justify-center mb-6 border border-white/5 shadow-inner group transition-transform hover:scale-110 duration-500">
-              <Users className="w-8 h-8 text-emerald-400" />
-            </div>
-            <CardTitle className="text-3xl font-bold text-white tracking-tight">Citizen Sign Up</CardTitle>
-            <CardDescription className="text-slate-400 text-base">Create an account to report civic issues</CardDescription>
-          </CardHeader>
-          <CardContent className="relative z-10 pt-6">
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="space-y-2">
-                <Label htmlFor="name" className="text-slate-300 ml-1">Full Name</Label>
-                <Input
-                  id="name"
-                  type="text"
-                  placeholder="John Doe"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="bg-slate-950/50 border-white/10 text-white placeholder:text-slate-600 focus:border-emerald-500/50 focus:ring-emerald-500/20 h-11"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-slate-300 ml-1">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="name@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="bg-slate-950/50 border-white/10 text-white placeholder:text-slate-600 focus:border-emerald-500/50 focus:ring-emerald-500/20 h-11"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password" className="text-slate-300 ml-1">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="bg-slate-950/50 border-white/10 text-white placeholder:text-slate-600 focus:border-emerald-500/50 focus:ring-emerald-500/20 h-11"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="confirmPassword" className="text-slate-300 ml-1">Confirm Password</Label>
-                <Input
-                  id="confirmPassword"
-                  type="password"
-                  placeholder="••••••••"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="bg-slate-950/50 border-white/10 text-white placeholder:text-slate-600 focus:border-emerald-500/50 focus:ring-emerald-500/20 h-11"
-                  required
-                />
-              </div>
+                <Button
+                  type="submit"
+                  className="w-full h-11 bg-[#1A5E3B] hover:bg-[#14492D] text-white font-medium rounded-lg transition-colors mt-2"
+                  disabled={isLoading}
+                >
+                  {isLoading ? "Creating Account..." : "Sign Up"}
+                </Button>
+              </form>
 
-              <Button type="submit" className="w-full h-11 bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-900/20 hover:shadow-emerald-500/20 transition-all duration-300 hover:scale-[1.02] mt-2 font-medium" disabled={isLoading}>
-                {isLoading ? "Creating Account..." : "Sign Up"}
-              </Button>
-            </form>
-
-            <p className="text-sm text-center text-slate-400 mt-6">
-              Already have an account?{" "}
-              <Link href="/login/user" className="text-emerald-400 hover:text-emerald-300 hover:underline font-medium transition-colors">
-                Sign In
-              </Link>
-            </p>
-
-            <div className="mt-8 text-center">
-              <p className="text-sm text-slate-500">
-                Created by <span className="text-emerald-500 font-bold">PickUpNow</span>
+              <p className="text-sm text-center text-[#57605A] mt-5">
+                Already have an account?{" "}
+                <Link href="/login/user" className="text-[#1A5E3B] hover:underline font-medium">
+                  Sign In
+                </Link>
               </p>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   )

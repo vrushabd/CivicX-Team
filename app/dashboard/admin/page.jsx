@@ -20,7 +20,7 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog"
-import { AlertCircle, CheckCircle, Clock, MapPin, Eye, LogOut, BarChart3, Filter, Leaf, Camera, Upload, Trash2, Map as MapIcon, Search, Plus } from "lucide-react"
+import { AlertCircle, CheckCircle, Clock, MapPin, Eye, LogOut, BarChart3, Filter, Leaf, Camera, Upload, Trash2, Map as MapIcon, Search, Plus, Download, ExternalLink, Copy, Check, Mail, Calendar } from "lucide-react"
 import { uploadImage, updateReport, getReports, createNotification, deleteReport, getLocationReferences, addLocationReference } from "@/lib/data-service"
 import LocationAutocomplete from "@/components/map/LocationAutocomplete"
 import nextDynamic from "next/dynamic"
@@ -36,6 +36,8 @@ export default function AdminDashboard() {
   const [reports, setReports] = useState([])
   const [selectedReport, setSelectedReport] = useState(null)
   const [filterStatus, setFilterStatus] = useState("all")
+  const [searchQuery, setSearchQuery] = useState("")
+  const [copiedId, setCopiedId] = useState(null)
   const [completionImage, setCompletionImage] = useState(null)
   const [completionImagePreview, setCompletionImagePreview] = useState(null)
   const [completionNotes, setCompletionNotes] = useState("")
@@ -272,17 +274,17 @@ export default function AdminDashboard() {
   const getStatusColor = (status) => {
     switch (status) {
       case "pending":
-        return "bg-yellow-500/10 text-yellow-600 border-yellow-500/20"
+        return "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]"
       case "approved":
-        return "bg-blue-500/10 text-blue-600 border-blue-500/20"
+        return "bg-[#DBEAFE] text-[#1E40AF] border-[#BFDBFE]"
       case "in-progress":
-        return "bg-orange-500/10 text-orange-600 border-orange-500/20"
+        return "bg-[#FFEDD5] text-[#9A3412] border-[#FED7AA]"
       case "completed":
-        return "bg-green-500/10 text-green-600 border-green-500/20"
+        return "bg-[#E5EFE8] text-[#14492D] border-[#C6DFCF]"
       case "rejected":
-        return "bg-red-500/10 text-red-600 border-red-500/20"
+        return "bg-[#FEE2E2] text-[#991B1B] border-[#FECACA]"
       default:
-        return "bg-gray-500/10 text-gray-600 border-gray-500/20"
+        return "bg-[#EDE9E0] text-[#57605A] border-[#D8D2C5]"
     }
   }
 
@@ -306,7 +308,17 @@ export default function AdminDashboard() {
       locationMatch = report.location && report.location.toLowerCase().includes(mapLocation.toLowerCase())
     }
 
-    return statusMatch && locationMatch
+    // Filter by text search query (title, location, or reporter email)
+    let textMatch = true
+    if (searchQuery.trim().length > 0) {
+      const q = searchQuery.toLowerCase()
+      textMatch =
+        (report.title && report.title.toLowerCase().includes(q)) ||
+        (report.location && report.location.toLowerCase().includes(q)) ||
+        (report.userEmail && report.userEmail.toLowerCase().includes(q))
+    }
+
+    return statusMatch && locationMatch && textMatch
   })
 
   const stats = {
@@ -314,50 +326,80 @@ export default function AdminDashboard() {
     pending: reports.filter((r) => r.status === "pending").length,
     approved: reports.filter((r) => r.status === "approved").length,
     completed: reports.filter((r) => r.status === "completed").length,
+    rejected: reports.filter((r) => r.status === "rejected").length,
+  }
+
+  const handleExportCsv = () => {
+    const headers = ["ID", "Title", "Status", "Type", "Location", "Reporter", "Created At"]
+    const rows = filteredReports.map((r) => [
+      r.id,
+      `"${(r.title || "").replace(/"/g, '""')}"`,
+      r.status,
+      r.type,
+      `"${(r.location || "").replace(/"/g, '""')}"`,
+      r.userEmail || "",
+      r.createdAt || "",
+    ])
+    const csv = [headers.join(","), ...rows.map((row) => row.join(","))].join("\n")
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = `civicx-reports-${filterStatus}-${new Date().toISOString().slice(0, 10)}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const handleCopyLocation = (id, text) => {
+    navigator.clipboard?.writeText(text)
+    setCopiedId(id)
+    setTimeout(() => setCopiedId(null), 1800)
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 overflow-x-hidden">
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-slate-900/80 backdrop-blur-md transition-all duration-300 supports-[backdrop-filter]:bg-slate-900/60">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 group cursor-pointer">
-              <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-110 transition-transform duration-300">
-                <Leaf className="w-5 h-5 text-white" />
+    <div className="min-h-screen bg-[#F2F5FA] text-[#141A16] overflow-x-hidden">
+      <header className="sticky top-0 z-50 border-t-2 border-t-[#1E3A8A] border-b border-[#E2DDD3] bg-white/95 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="w-8 h-8 bg-[#1A5E3B] rounded-lg flex items-center justify-center text-white">
+                <Leaf className="w-4 h-4" />
               </div>
-              <span className="text-sm font-medium text-slate-300 group-hover:text-white transition-colors">CivicX</span>
+              <span className="text-sm font-semibold text-[#141A16] hidden sm:inline">PickUpNow</span>
             </div>
-            <div>
-              <h1 className="text-xl font-bold text-white tracking-tight">Admin Dashboard</h1>
-              <p className="text-slate-400 text-xs">Municipal Services Management</p>
+            <span className="text-[#D8D2C5] hidden sm:inline">/</span>
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-semibold text-[#141A16] tracking-tight truncate">Admin Dashboard</h1>
+              <p className="text-[#57605A] text-xs hidden md:block">Municipal Services Management</p>
             </div>
           </div>
-          <div className="flex items-center gap-2 text-white">
+          <div className="flex items-center gap-2 shrink-0">
             <NotificationSystem userEmail={userEmail} userRole="admin" />
             <Button
               variant="outline"
+              size="sm"
               onClick={handleLogout}
-              className="gap-2 bg-white/5 border-white/10 text-slate-300 hover:bg-red-500/20 hover:text-red-200 hover:border-red-500/30 transition-all duration-300 active:scale-95"
+              className="gap-2 bg-white border-[#D8D2C5] text-[#141A16] hover:bg-[#FEF2F2] hover:text-[#991B1B] hover:border-[#FECACA] transition-colors"
             >
               <LogOut className="w-4 h-4" />
-              Logout
+              <span className="hidden sm:inline">Logout</span>
             </Button>
           </div>
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in duration-500">
-        <Tabs defaultValue="reports" className="space-y-8">
-          <TabsList className="grid w-full grid-cols-2 bg-slate-800/50 border border-white/5 p-1 rounded-xl">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+        <Tabs defaultValue="reports" className="space-y-6">
+          <TabsList className="grid w-full max-w-md grid-cols-2 bg-[#EDE9E0] border border-[#E2DDD3] p-1 rounded-lg">
             <TabsTrigger
               value="reports"
-              className="rounded-lg data-[state=active]:bg-emerald-600 data-[state=active]:text-white text-slate-400 data-[state=active]:shadow-lg data-[state=active]:shadow-emerald-900/20 transition-all duration-300"
+              className="rounded-md data-[state=active]:bg-white data-[state=active]:text-[#141A16] data-[state=active]:shadow-sm text-[#57605A] font-medium transition-all"
             >
               Reports Management
             </TabsTrigger>
             <TabsTrigger
               value="analytics"
-              className="rounded-lg data-[state=active]:bg-emerald-600 data-[state=active]:text-white text-slate-400 data-[state=active]:shadow-lg data-[state=active]:shadow-emerald-900/20 transition-all duration-300"
+              className="rounded-md data-[state=active]:bg-white data-[state=active]:text-[#141A16] data-[state=active]:shadow-sm text-[#57605A] font-medium transition-all"
             >
               Analytics
             </TabsTrigger>
@@ -366,32 +408,30 @@ export default function AdminDashboard() {
           <TabsContent value="reports" className="space-y-6">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {[
-                { label: "Total", value: stats.total, icon: BarChart3, color: "text-slate-400", bg: "bg-slate-800/50" },
-                { label: "Pending", value: stats.pending, icon: Clock, color: "text-yellow-400", bg: "bg-yellow-500/10" },
-                { label: "Approved", value: stats.approved, icon: CheckCircle, color: "text-blue-400", bg: "bg-blue-500/10" },
-                { label: "Completed", value: stats.completed, icon: CheckCircle, color: "text-emerald-400", bg: "bg-emerald-500/10" }
-              ].map((stat, i) => (
-                <Card key={stat.label} className="bg-slate-800/40 border-white/5 hover:border-emerald-500/30 transition-all duration-300 hover:bg-slate-800/60 group overflow-hidden relative">
-                  <div className={`absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-${stat.color.split('-')[1]}-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
-                  <CardContent className="p-4 relative">
+                { label: "Total", value: stats.total, icon: BarChart3, color: "text-[#141A16]", iconBg: "bg-[#EDE9E0]", cardBg: "bg-white border-[#E2DDD3]" },
+                { label: "Pending", value: stats.pending, icon: Clock, color: "text-[#B45309]", iconBg: "bg-[#FEF3C7]", cardBg: "bg-[#FFFBEB] border-[#FDE68A]" },
+                { label: "Approved", value: stats.approved, icon: CheckCircle, color: "text-[#1D4ED8]", iconBg: "bg-[#DBEAFE]", cardBg: "bg-[#EFF6FF] border-[#BFDBFE]" },
+                { label: "Completed", value: stats.completed, icon: CheckCircle, color: "text-[#1A5E3B]", iconBg: "bg-[#D1FAE5]", cardBg: "bg-[#ECFDF5] border-[#A7F3D0]" }
+              ].map((stat) => (
+                <Card key={stat.label} className={`${stat.cardBg} shadow-[0_1px_3px_rgba(20,26,22,0.04)] rounded-xl`}>
+                  <CardContent className="p-4">
                     <div className="flex items-center gap-2 mb-2">
-                      <div className={`p-2 rounded-lg ${stat.bg} ${stat.color} group-hover:scale-110 transition-transform duration-300`}>
+                      <div className={`p-1.5 rounded-md ${stat.iconBg} ${stat.color}`}>
                         <stat.icon className="w-4 h-4" />
                       </div>
-                      <span className="text-sm text-slate-400 font-medium">{stat.label}</span>
+                      <span className="text-sm text-[#57605A] font-medium">{stat.label}</span>
                     </div>
-                    <p className="text-3xl font-bold text-white tracking-tight group-hover:translate-x-1 transition-transform duration-300">{stat.value}</p>
+                    <p className={`text-3xl font-semibold tracking-tight tabular-nums ${stat.color}`}>{stat.value}</p>
                   </CardContent>
                 </Card>
               ))}
             </div>
 
             {/* Map Search Section */}
-            {/* Map Search Section - RESTORED */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[500px] lg:h-[700px] mb-8">
-              <div className="lg:col-span-2 flex flex-col gap-4 h-full">
-                <Card className="bg-slate-800 border-slate-700 flex-shrink-0">
-                  <CardContent className="p-4 flex gap-4 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-auto lg:h-[680px] mb-8">
+              <div className="lg:col-span-2 flex flex-col gap-4 min-h-[420px] lg:h-full">
+                <Card className="bg-white border-[#E2DDD3] flex-shrink-0 rounded-xl">
+                  <CardContent className="p-3.5 flex gap-3 items-center">
                     <div className="flex-1">
                       <LocationAutocomplete
                         value={mapLocation}
@@ -450,14 +490,14 @@ export default function AdminDashboard() {
                         setMapCoords(null)
                         setSelectedMapReport(null)
                       }}
-                      className="border-slate-600 text-slate-300 hover:bg-slate-700"
+                      className="border-[#D8D2C5] bg-white text-[#141A16] hover:bg-[#EDE9E0]"
                     >
                       Clear
                     </Button>
                   </CardContent>
                 </Card>
 
-                <Card className="bg-slate-800 border-slate-700 flex-grow overflow-hidden">
+                <Card className="bg-white border-[#E2DDD3] flex-grow overflow-hidden rounded-xl">
                   <CardContent className="p-0 h-full">
                     <AdminMap
                       reports={reports}
@@ -472,31 +512,22 @@ export default function AdminDashboard() {
 
               {/* Selected Report Preview */}
               <div className="h-full overflow-y-auto">
-                <div className="bg-slate-800 p-4 rounded-lg border border-slate-700 space-y-4">
-                  <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
-                    <h2 className="text-xl font-semibold text-white flex items-center gap-2">
-                      <MapIcon className="w-5 h-5 text-emerald-400" />
-                      Live Incident Map
-                    </h2>
-                  </div>
-                </div>
-
-                <Card className="bg-slate-800 border-slate-700 h-full flex flex-col">
-                  <CardHeader>
-                    <CardTitle className="text-white flex items-center gap-2">
-                      <MapIcon className="w-5 h-5 text-emerald-400" />
-                      {selectedMapReport ? "Selected Report" : "Map Details"}
+                <Card className="bg-white border-[#E2DDD3] h-full flex flex-col rounded-xl">
+                  <CardHeader className="border-b border-[#E2DDD3] bg-[#FAF9F6] pb-4">
+                    <CardTitle className="text-base font-semibold text-[#141A16] flex items-center gap-2">
+                      <MapIcon className="w-4 h-4 text-[#1A5E3B]" />
+                      {selectedMapReport ? "Selected Report" : "Live Incident Map"}
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="flex-grow overflow-y-auto">
+                  <CardContent className="flex-grow overflow-y-auto pt-4">
                     {selectedMapReport ? (
                       <div className="space-y-4">
-                        <div className="aspect-video bg-black rounded-lg overflow-hidden flex items-center justify-center">
+                        <div className="aspect-video bg-[#EDE9E0] rounded-lg overflow-hidden flex items-center justify-center border border-[#E2DDD3]">
                           {selectedMapReport.video ? (
                             <video
                               src={selectedMapReport.video}
                               controls
-                              className="w-full h-full object-contain"
+                              className="w-full h-full object-contain bg-black"
                             />
                           ) : selectedMapReport.image ? (
                             <img
@@ -505,19 +536,18 @@ export default function AdminDashboard() {
                               className="w-full h-full object-contain"
                             />
                           ) : (
-                            <div className="text-slate-500">No media</div>
+                            <div className="text-[#57605A] text-sm">No media</div>
                           )}
                         </div>
                         <div>
-                          <h3 className="font-semibold text-white">{selectedMapReport.title}</h3>
-                          <div className="flex items-center gap-2 text-slate-400 text-sm mt-1">
-                            <MapPin className="w-4 h-4" />
+                          <h3 className="font-semibold text-[#141A16]">{selectedMapReport.title}</h3>
+                          <div className="flex items-start gap-1.5 text-[#57605A] text-sm mt-1">
+                            <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-[#1A5E3B]" />
                             <span className="line-clamp-2">{selectedMapReport.location}</span>
                           </div>
                         </div>
                         <Button
-                          className="w-full"
-                          variant="secondary"
+                          className="w-full bg-[#1A5E3B] hover:bg-[#14492D] text-white"
                           onClick={() => {
                             setSelectedReport(selectedMapReport)
                             setIsManageOpen(true)
@@ -528,9 +558,9 @@ export default function AdminDashboard() {
                         </Button>
                       </div>
                     ) : (
-                      <div className="h-full flex flex-col items-center justify-center text-slate-500 p-4 text-center">
-                        <Search className="w-8 h-8 opacity-20 mb-2" />
-                        <p className="text-sm">Search or click a pin to view details.</p>
+                      <div className="h-full flex flex-col items-center justify-center text-[#57605A] p-4 text-center">
+                        <Search className="w-8 h-8 opacity-30 mb-2" />
+                        <p className="text-sm">Search or click a map pin to inspect report details.</p>
                       </div>
                     )}
                   </CardContent>
@@ -538,42 +568,80 @@ export default function AdminDashboard() {
               </div>
             </div>
 
-            <div className="flex gap-4 items-center">
-              <div className="flex items-center gap-2">
-                <Filter className="w-4 h-4 text-slate-400" />
-                <span className="text-sm text-slate-400">Filters:</span>
+            <div className="flex flex-col md:flex-row gap-3 md:items-center justify-between bg-white border border-[#E2DDD3] p-3.5 rounded-xl shadow-[0_1px_3px_rgba(20,26,22,0.04)]">
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  { key: "all", label: "All", count: stats.total, active: "bg-[#141A16] text-white border-[#141A16]", idle: "bg-[#FAF9F6] text-[#57605A] border-[#E2DDD3] hover:bg-[#EDE9E0]" },
+                  { key: "pending", label: "Pending", count: stats.pending, active: "bg-[#D97706] text-white border-[#D97706]", idle: "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A] hover:bg-[#FEF3C7]" },
+                  { key: "approved", label: "Approved", count: stats.approved, active: "bg-[#2563EB] text-white border-[#2563EB]", idle: "bg-[#EFF6FF] text-[#1E40AF] border-[#BFDBFE] hover:bg-[#DBEAFE]" },
+                  { key: "completed", label: "Completed", count: stats.completed, active: "bg-[#1A5E3B] text-white border-[#1A5E3B]", idle: "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0] hover:bg-[#D1FAE5]" },
+                  { key: "rejected", label: "Rejected", count: stats.rejected, active: "bg-[#DC2626] text-white border-[#DC2626]", idle: "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA] hover:bg-[#FEE2E2]" },
+                ].map((pill) => (
+                  <button
+                    key={pill.key}
+                    type="button"
+                    onClick={() => setFilterStatus(pill.key)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors flex items-center gap-1.5 ${
+                      filterStatus === pill.key ? pill.active : pill.idle
+                    }`}
+                  >
+                    <span>{pill.label}</span>
+                    <span className="tabular-nums opacity-85">({pill.count})</span>
+                  </button>
+                ))}
               </div>
-              <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="w-40 bg-slate-800 border-slate-600 text-white">
-                  <SelectValue placeholder="Status" />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-800 border-slate-600 text-white">
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="approved">Approved</SelectItem>
-                  <SelectItem value="completed">Completed</SelectItem>
-                  <SelectItem value="rejected">Rejected</SelectItem>
-                </SelectContent>
-              </Select>
+
+              <div className="flex items-center gap-2 w-full md:w-auto">
+                <div className="relative flex-1 md:w-64">
+                  <Search className="w-4 h-4 text-[#57605A] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search title, area, or email..."
+                    className="pl-9 h-9 bg-[#FAF9F6] border-[#D8D2C5] text-[#141A16] placeholder:text-[#8A928C] text-sm"
+                  />
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleExportCsv}
+                  className="h-9 gap-1.5 bg-[#EFF6FF] border-[#BFDBFE] text-[#1E40AF] hover:bg-[#DBEAFE] shrink-0"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Export CSV</span>
+                </Button>
+              </div>
             </div>
 
             <div className="grid gap-4">
-              {filteredReports.map((report) => (
-                <Card key={report.id} className="hover:shadow-md transition-shadow bg-slate-800 border-slate-700">
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <CardTitle className="text-lg text-white">{report.title}</CardTitle>
-                        <CardDescription className="flex items-center gap-4 mt-2 text-slate-300">
-                          <span className="flex items-center gap-1">
-                            <MapPin className="w-4 h-4" />
-                            {report.location}
+              {filteredReports.map((report) => {
+                const topStripe =
+                  report.status === "completed"
+                    ? "border-t-4 border-t-[#1A5E3B]"
+                    : report.status === "approved"
+                    ? "border-t-4 border-t-[#2563EB]"
+                    : report.status === "pending"
+                    ? "border-t-4 border-t-[#D97706]"
+                    : report.status === "rejected"
+                    ? "border-t-4 border-t-[#DC2626]"
+                    : "border-t-4 border-t-[#9CA3AF]"
+                return (
+                <Card key={report.id} className={`overflow-hidden bg-white border-[#E2DDD3] ${topStripe} hover:border-[#1A5E3B]/40 shadow-[0_1px_3px_rgba(20,26,22,0.04)] hover:shadow-[0_4px_14px_rgba(20,26,22,0.06)] transition-all rounded-xl`}>
+                  <CardHeader className="pb-3">
+                    <div className="flex items-start justify-between gap-3 w-full min-w-0">
+                      <div className="flex-1 min-w-0">
+                        <CardTitle className="text-lg font-semibold text-[#141A16] break-words">{report.title}</CardTitle>
+                        <CardDescription className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-[#57605A] text-sm min-w-0">
+                          <span className="flex items-start gap-1 min-w-0">
+                            <MapPin className="w-3.5 h-3.5 text-[#1A5E3B] shrink-0 mt-0.5" />
+                            <span className="break-words">{report.location}</span>
                           </span>
-                          <span className="capitalize">{report.type} Issue</span>
-                          <span>by {report.userEmail}</span>
+                          <span className="capitalize shrink-0">{report.type} Issue</span>
+                          <span className="break-all">by {report.userEmail}</span>
                         </CardDescription>
                       </div>
-                      <Badge className={`gap-1 ${getStatusColor(report.status)}`}>
+                      <Badge className={`gap-1 border font-medium shrink-0 ${getStatusColor(report.status)}`}>
                         {getStatusIcon(report.status)}
                         {report.status.charAt(0).toUpperCase() + report.status.slice(1)}
                       </Badge>
@@ -581,32 +649,32 @@ export default function AdminDashboard() {
                   </CardHeader>
                   <CardContent>
                     {report.description && report.description !== "No description provided" && report.description.trim() !== "" && (
-                      <p className="text-slate-300 mb-4">{report.description}</p>
+                      <p className="text-[#141A16]/85 text-sm mb-4 leading-relaxed">{report.description}</p>
                     )}
 
                     {report.aiValidation && (
-                      <div className="mb-4 p-3 bg-slate-700 rounded-lg border border-slate-600">
+                      <div className="mb-4 p-3.5 bg-[#FAF9F6] rounded-lg border border-[#E2DDD3]">
                         <div className="flex items-center gap-2 mb-1">
                           <div
-                            className={`w-2 h-2 rounded-full ${report.aiValidation.isValid ? "bg-emerald-400" : "bg-red-400"
+                            className={`w-2 h-2 rounded-full ${report.aiValidation.isValid ? "bg-[#1A5E3B]" : "bg-[#B91C1C]"
                               }`}
                           ></div>
-                          <span className="text-sm font-medium text-white">
+                          <span className="text-sm font-medium text-[#141A16] tabular-nums">
                             AI Validation: {report.aiValidation.isValid ? "Valid" : "Invalid"} (
                             {report.aiValidation.confidence}% confidence)
                           </span>
                         </div>
-                        <p className="text-sm text-slate-300">{report.aiValidation.message}</p>
+                        <p className="text-sm text-[#57605A]">{report.aiValidation.message}</p>
                       </div>
                     )}
 
-                    <div className="flex items-center justify-between">
-                      <div className="flex gap-2">
-                        <div className="flex gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                      <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-2">
                           <Button
                             variant="outline"
                             size="sm"
-                            className="gap-2 bg-transparent border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white"
+                            className="gap-1.5 bg-white border-[#D8D2C5] text-[#141A16] hover:bg-[#EDE9E0]"
                             onClick={() => {
                               setSelectedReport(report)
                               setIsManageOpen(true)
@@ -621,7 +689,7 @@ export default function AdminDashboard() {
                               <Button
                                 size="sm"
                                 onClick={() => handleApproveReport(report.id)}
-                                className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                                className="bg-[#1A5E3B] hover:bg-[#14492D] text-white"
                               >
                                 Approve
                               </Button>
@@ -635,7 +703,7 @@ export default function AdminDashboard() {
                             size="sm"
                             variant="ghost"
                             onClick={() => handleDeleteReport(report.id)}
-                            className="text-slate-400 hover:text-red-400 hover:bg-red-900/20"
+                            className="text-[#57605A] hover:text-[#991B1B] hover:bg-[#FEF2F2]"
                             title="Delete Report"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -645,50 +713,50 @@ export default function AdminDashboard() {
                         {report.status === "approved" && (
                           <Dialog>
                             <DialogTrigger asChild>
-                              <Button size="sm" className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white">
+                              <Button size="sm" className="gap-1.5 bg-[#1A5E3B] hover:bg-[#14492D] text-white">
                                 <CheckCircle className="w-4 h-4" />
                                 Mark Complete
                               </Button>
                             </DialogTrigger>
-                            <DialogContent className="bg-slate-800 border-slate-600">
+                            <DialogContent className="bg-white border-[#E2DDD3] text-[#141A16]">
                               <DialogHeader>
-                                <DialogTitle className="text-white">Complete Task</DialogTitle>
-                                <DialogDescription className="text-slate-300">
+                                <DialogTitle className="font-display text-xl font-medium text-[#141A16]">Complete Task</DialogTitle>
+                                <DialogDescription className="text-[#57605A]">
                                   Upload a photo showing the completed work and add any notes.
                                 </DialogDescription>
                               </DialogHeader>
                               <div className="space-y-4">
                                 <div className="space-y-2">
-                                  <Label className="text-white">Completion Photo *</Label>
-                                  <div className="border-2 border-dashed border-slate-600 rounded-lg p-6 text-center bg-slate-700/50">
+                                  <Label className="text-[#141A16]">Completion Photo *</Label>
+                                  <div className="border-2 border-dashed border-[#D8D2C5] rounded-lg p-6 text-center bg-[#FAF9F6]">
                                     {completionImagePreview ? (
                                       <div className="space-y-4">
                                         <img
                                           src={completionImagePreview}
                                           alt="Completion proof"
-                                          className="max-w-full h-48 object-cover rounded-lg mx-auto"
+                                          className="max-w-full h-48 object-cover rounded-lg mx-auto border border-[#E2DDD3]"
                                         />
                                         <Button
                                           type="button"
                                           variant="outline"
                                           onClick={() => fileInputRef.current?.click()}
-                                          className="bg-transparent border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white"
+                                          className="bg-white border-[#D8D2C5] text-[#141A16] hover:bg-[#EDE9E0]"
                                         >
                                           Change Photo
                                         </Button>
                                       </div>
                                     ) : (
                                       <div className="space-y-4">
-                                        <Camera className="w-12 h-12 text-slate-400 mx-auto" />
+                                        <Camera className="w-10 h-10 text-[#57605A] mx-auto" />
                                         <div>
-                                          <p className="text-slate-300 mb-2">
+                                          <p className="text-[#57605A] text-sm mb-2">
                                             Upload a photo showing the completed work
                                           </p>
                                           <Button
                                             type="button"
                                             variant="outline"
                                             onClick={() => fileInputRef.current?.click()}
-                                            className="gap-2 bg-transparent border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white"
+                                            className="gap-2 bg-white border-[#D8D2C5] text-[#141A16] hover:bg-[#EDE9E0]"
                                           >
                                             <Upload className="w-4 h-4" />
                                             Choose Photo
@@ -707,7 +775,7 @@ export default function AdminDashboard() {
                                 </div>
 
                                 <div className="space-y-2">
-                                  <Label htmlFor="notes" className="text-white">
+                                  <Label htmlFor="notes" className="text-[#141A16]">
                                     Completion Notes
                                   </Label>
                                   <Textarea
@@ -716,13 +784,13 @@ export default function AdminDashboard() {
                                     value={completionNotes}
                                     onChange={(e) => setCompletionNotes(e.target.value)}
                                     rows={3}
-                                    className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
+                                    className="bg-white border-[#D8D2C5] text-[#141A16] placeholder:text-[#8A928C]"
                                   />
                                 </div>
 
                                 <Button
                                   onClick={() => handleCompleteReport(report.id)}
-                                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                                  className="w-full bg-[#1A5E3B] hover:bg-[#14492D] text-white"
                                   disabled={!completionImage || isSubmittingCompletion}
                                 >
                                   {isSubmittingCompletion ? "Submitting..." : "Submit Completion"}
@@ -733,127 +801,210 @@ export default function AdminDashboard() {
                         )}
                       </div>
 
-                      <div className="text-sm text-slate-400">
+                      <div className="text-xs text-[#57605A] tabular-nums">
                         {report.completedAt && <span>Completed: {new Date(report.completedAt).toLocaleString()}</span>}
                       </div>
                     </div>
                   </CardContent>
                 </Card>
-              ))}
+                )
+              })}
             </div>
           </TabsContent>
 
-
-
           <TabsContent value="analytics" className="space-y-6">
-            <div className="grid md:grid-cols-2 gap-6">
-              <Card className="bg-slate-800 border-slate-700">
-                <CardHeader>
-                  <CardTitle className="text-white">Report Status Distribution</CardTitle>
+            <div className="grid md:grid-cols-3 gap-6">
+              <Card className="bg-white border-[#E2DDD3] rounded-xl md:col-span-2 overflow-hidden">
+                <CardHeader className="border-b border-[#E2DDD3] bg-[#EFF6FF]/60 pb-4">
+                  <CardTitle className="text-base font-semibold text-[#1E3A8A]">Report Status Breakdown</CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-300">Pending</span>
-                      <span className="font-medium text-white">{stats.pending}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-300">Approved</span>
-                      <span className="font-medium text-white">{stats.approved}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-300">Completed</span>
-                      <span className="font-medium text-white">{stats.completed}</span>
-                    </div>
-                  </div>
+                <CardContent className="pt-5 space-y-4">
+                  {[
+                    { label: "Pending Review", count: stats.pending, bar: "bg-[#D97706]", track: "bg-[#FEF3C7]", text: "text-[#B45309]" },
+                    { label: "Approved / Active", count: stats.approved, bar: "bg-[#2563EB]", track: "bg-[#DBEAFE]", text: "text-[#1D4ED8]" },
+                    { label: "Completed", count: stats.completed, bar: "bg-[#1A5E3B]", track: "bg-[#D1FAE5]", text: "text-[#1A5E3B]" },
+                    { label: "Rejected", count: stats.rejected, bar: "bg-[#DC2626]", track: "bg-[#FEE2E2]", text: "text-[#991B1B]" },
+                  ].map((item) => {
+                    const pct = stats.total > 0 ? Math.round((item.count / stats.total) * 100) : 0
+                    return (
+                      <div key={item.label} className="space-y-1.5">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="font-medium text-[#141A16]">{item.label}</span>
+                          <span className={`font-semibold tabular-nums ${item.text}`}>
+                            {item.count} <span className="text-[#57605A] font-normal">({pct}%)</span>
+                          </span>
+                        </div>
+                        <div className={`w-full h-2.5 rounded-full overflow-hidden ${item.track}`}>
+                          <div className={`h-full rounded-full transition-all duration-500 ${item.bar}`} style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    )
+                  })}
                 </CardContent>
               </Card>
 
-              <Card className="bg-slate-800 border-slate-700">
-                <CardHeader>
-                  <CardTitle className="text-white">Total Reports</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-4xl font-bold text-white">{stats.total}</div>
-                  <p className="text-slate-300 mt-2">All garbage collection reports</p>
-                </CardContent>
-              </Card>
+              <div className="space-y-4">
+                <Card className="bg-[#ECFDF5] border-[#A7F3D0] rounded-xl">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-[#065F46]">Resolution Rate</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-4xl font-semibold text-[#1A5E3B] tabular-nums">
+                      {stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0}%
+                    </div>
+                    <p className="text-[#065F46]/80 text-xs mt-1.5">
+                      {stats.completed} of {stats.total} reports cleared
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-[#FFFBEB] border-[#FDE68A] rounded-xl">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-[#92400E]">Total Reports Logged</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-4xl font-semibold text-[#B45309] tabular-nums">{stats.total}</div>
+                    <p className="text-[#92400E]/80 text-xs mt-1.5">Across all neighborhoods</p>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
           </TabsContent>
         </Tabs>
+
         <Dialog open={isManageOpen} onOpenChange={setIsManageOpen}>
-          <DialogContent className="max-w-2xl bg-slate-800 border-slate-600">
-            <DialogHeader>
-              <DialogTitle className="text-white">{selectedReport?.title}</DialogTitle>
-              <DialogDescription className="text-slate-300">
-                Report Details and Evidence
+          <DialogContent className="max-w-2xl bg-white border-[#E2DDD3] text-[#141A16] max-h-[90vh] overflow-y-auto p-0">
+            <DialogHeader className="bg-[#1E3A8A] text-white px-6 py-5 rounded-t-lg">
+              <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
+                <DialogTitle className="font-display text-2xl font-medium text-white break-words">
+                  {selectedReport?.title}
+                </DialogTitle>
+                {selectedReport?.status && (
+                  <Badge className={`gap-1 border font-medium shrink-0 ${getStatusColor(selectedReport.status)}`}>
+                    {getStatusIcon(selectedReport.status)}
+                    {selectedReport.status.charAt(0).toUpperCase() + selectedReport.status.slice(1)}
+                  </Badge>
+                )}
+              </div>
+              <DialogDescription className="text-[#BFDBFE] text-sm mt-1">
+                Report Details, Location &amp; Verification Evidence
               </DialogDescription>
             </DialogHeader>
             {selectedReport && (
-              <div className="space-y-4">
-                <div className="space-y-4">
-                  <div>
-                    <h4 className="font-medium mb-2 text-white">Description</h4>
-                    <p className="text-slate-300">{selectedReport.description}</p>
+              <div className="p-6 space-y-5">
+                <div className="grid sm:grid-cols-2 gap-3 text-sm">
+                  <div className="p-3.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#065F46] flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5" /> Location
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyLocation(selectedReport.id, selectedReport.location || "")}
+                        className="text-xs text-[#1A5E3B] hover:underline flex items-center gap-1 font-medium"
+                      >
+                        {copiedId === selectedReport.id ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                        {copiedId === selectedReport.id ? "Copied" : "Copy"}
+                      </button>
+                    </div>
+                    <p className="text-[#141A16] break-words leading-snug">{selectedReport.location}</p>
+                    {selectedReport.coords && (
+                      <a
+                        href={`https://www.google.com/maps?q=${selectedReport.coords.lat},${selectedReport.coords.lng}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#1A5E3B] hover:underline pt-0.5"
+                      >
+                        Open in Google Maps <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
                   </div>
-                  <div>
-                    <h4 className="font-medium mb-2 text-white">Location</h4>
-                    <p className="text-slate-300">{selectedReport.location}</p>
+
+                  <div className="p-3.5 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] space-y-1.5">
+                    <span className="text-xs font-semibold text-[#1E40AF] flex items-center gap-1.5">
+                      <Mail className="w-3.5 h-3.5" /> Submitted By
+                    </span>
+                    <p className="text-[#141A16] font-medium break-all">{selectedReport.userEmail}</p>
+                    <p className="text-xs text-[#1E40AF]/80 flex items-center gap-1 tabular-nums">
+                      <Calendar className="w-3 h-3" />
+                      {new Date(selectedReport.createdAt).toLocaleString()}
+                    </p>
                   </div>
+                </div>
+
+                {selectedReport.description && selectedReport.description !== "No description provided" && selectedReport.description.trim() !== "" && (
+                  <div className="p-3.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-sm">
+                    <h4 className="font-semibold text-xs text-[#92400E] mb-1">Description</h4>
+                    <p className="text-[#141A16] leading-relaxed break-words">{selectedReport.description}</p>
+                  </div>
+                )}
+
+                {selectedReport.aiValidation && (
+                  <div className={`p-3.5 rounded-xl border text-sm ${
+                    selectedReport.aiValidation.isValid
+                      ? "bg-[#ECFDF5] border-[#A7F3D0]"
+                      : "bg-[#FEF2F2] border-[#FECACA]"
+                  }`}>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span className="font-semibold text-[#141A16]">
+                        AI Image Check: {selectedReport.aiValidation.isValid ? "Valid Issue" : "Flagged"}
+                      </span>
+                      <span className="text-xs font-semibold tabular-nums px-2 py-0.5 rounded-full bg-white/80 text-[#141A16]">
+                        {selectedReport.aiValidation.confidence}% confidence
+                      </span>
+                    </div>
+                    <p className="text-[#57605A] text-xs">{selectedReport.aiValidation.message}</p>
+                  </div>
+                )}
+
+                <div className="space-y-4 text-sm">
                   {selectedReport.image && (
                     <div>
-                      <h4 className="font-medium mb-2 text-white">Photo Evidence</h4>
+                      <h4 className="font-semibold mb-2 text-[#141A16]">Photo Evidence</h4>
                       <img
                         src={selectedReport.image || "/placeholder.svg"}
                         alt="Report evidence"
-                        className="w-full max-w-md h-64 object-cover rounded-lg border border-slate-600"
+                        className="w-full max-h-80 object-cover rounded-xl border border-[#E2DDD3]"
                       />
                     </div>
                   )}
                   {selectedReport.video && (
                     <div>
-                      <h4 className="font-medium mb-2 text-white">Video Evidence</h4>
+                      <h4 className="font-semibold mb-2 text-[#141A16]">Video Evidence</h4>
                       <video
                         src={selectedReport.video}
                         controls
-                        className="w-full max-w-md h-64 object-contain rounded-lg border border-slate-600 bg-black"
+                        className="w-full max-h-80 object-contain rounded-xl border border-[#E2DDD3] bg-black"
                       />
                     </div>
                   )}
                   {selectedReport.completionImage && (
-                    <div>
-                      <h4 className="font-medium mb-2 text-white">Completion Photo</h4>
+                    <div className="p-4 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-2">
+                      <h4 className="font-semibold text-[#065F46] flex items-center gap-1.5">
+                        <CheckCircle className="w-4 h-4" /> Completion Photo
+                      </h4>
                       <img
                         src={selectedReport.completionImage || "/placeholder.svg"}
                         alt="Completion proof"
-                        className="w-full max-w-md h-64 object-cover rounded-lg border border-slate-600"
+                        className="w-full max-h-72 object-cover rounded-lg border border-[#A7F3D0]"
                       />
+                      {selectedReport.completionNotes && (
+                        <p className="text-[#141A16] text-xs pt-1">{selectedReport.completionNotes}</p>
+                      )}
                     </div>
                   )}
-                  {selectedReport.completionNotes && (
-                    <div>
-                      <h4 className="font-medium mb-2 text-white">Completion Notes</h4>
-                      <p className="text-slate-300">{selectedReport.completionNotes}</p>
-                    </div>
-                  )}
-                  <div>
-                    <h4 className="font-medium mb-2 text-white">Submitted</h4>
-                    <p className="text-slate-300">
-                      {new Date(selectedReport.createdAt).toLocaleString()} by {selectedReport.userEmail}
-                    </p>
-                  </div>
                 </div>
 
-                <div className="pt-4 border-t border-slate-700 flex flex-col gap-2">
+                <div className="pt-4 border-t border-[#E2DDD3] flex flex-col gap-2">
                   {/* Action Buttons inside Modal */}
                   {selectedReport.status === "pending" && (
-                    <div className="grid grid-cols-2 gap-4 mb-2">
+                    <div className="grid grid-cols-2 gap-3 mb-1">
                       <Button
                         onClick={() => {
                           handleApproveReport(selectedReport.id)
                           setIsManageOpen(false)
                         }}
-                        className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                        className="w-full bg-[#1A5E3B] hover:bg-[#14492D] text-white"
                       >
                         Approve Report
                       </Button>
@@ -871,12 +1022,12 @@ export default function AdminDashboard() {
                   )}
 
                   <Button
-                    variant="destructive"
+                    variant="outline"
                     onClick={() => {
                       handleDeleteReport(selectedReport.id)
                       setIsManageOpen(false)
                     }}
-                    className="w-full gap-2 bg-red-900/40 hover:bg-red-900/60 text-red-100 border border-red-900/50"
+                    className="w-full gap-2 border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#991B1B]"
                   >
                     <Trash2 className="w-4 h-4" />
                     Delete Report
@@ -887,6 +1038,6 @@ export default function AdminDashboard() {
           </DialogContent>
         </Dialog>
       </main>
-    </div >
+    </div>
   )
 }

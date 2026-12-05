@@ -1,78 +1,170 @@
 import Link from "next/link"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Shield, Users, Wrench, Leaf } from "lucide-react"
+import { ArrowRight, Leaf, MapPin, CheckCircle2, Shield, Camera, Bell } from "lucide-react"
+import { TypingPhrase } from "@/components/typing-phrase"
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-slate-900 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-[#0f172a] to-black text-white selection:bg-emerald-500/30">
-      <header className="fixed w-full z-50 top-0 border-b border-white/5 bg-slate-900/80 backdrop-blur-md transition-all duration-300">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/20">
-              <Leaf className="w-6 h-6 text-white" />
+    <div className="min-h-screen bg-[#F2F7F4] bg-[radial-gradient(circle_at_top_left,_#DCFCE7_0%,_transparent_42%),radial-gradient(circle_at_bottom_right,_#DBEAFE_0%,_transparent_42%)] text-[#141A16] flex flex-col">
+      <header className="border-b border-[#D5E3DA] bg-white/90 backdrop-blur-sm sticky top-0 z-50 border-t-2 border-t-[#1A5E3B]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#1A5E3B] flex items-center justify-center text-white transition-transform duration-150 group-hover:scale-105">
+              <Leaf className="w-4 h-4" />
             </div>
-            <span className="text-xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">PickUpNow</span>
-          </div>
+            <span className="text-base font-semibold tracking-tight text-[#141A16]">PickUpNow</span>
+          </Link>
+
+          <nav className="flex items-center gap-2 sm:gap-3">
+            <Link
+              href="/login/user"
+              className="text-sm font-medium text-[#57605A] hover:text-[#1A5E3B] px-2.5 sm:px-3 py-1.5 rounded-md transition-colors"
+            >
+              Citizen Sign In
+            </Link>
+            <Link href="/login/admin">
+              <Button
+                size="sm"
+                className="bg-[#1A5E3B] hover:bg-[#14492D] text-white font-medium"
+              >
+                Admin Portal
+              </Button>
+            </Link>
+          </nav>
         </div>
       </header>
 
-      <div className="container mx-auto px-4 pt-32 pb-16 min-h-screen flex flex-col justify-center animate-in fade-in duration-700">
-        <div className="text-center mb-20 space-y-6">
-          <div className="inline-block px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 text-sm font-medium mb-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            For Cleaner Communities
+      <main className="flex-1 flex items-center">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 md:py-20 w-full">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <div className="lg:col-span-7 space-y-6">
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-medium text-[#141A16] tracking-[-0.025em] leading-[1.08] text-balance">
+                Neighborhood waste reporting, tracked from{" "}
+                <TypingPhrase text="street photo" />{" "}
+                to cleared site.
+              </h1>
+
+              <p className="text-base sm:text-lg text-[#57605A] max-w-xl leading-relaxed text-pretty">
+                Pin an overflowing bin or dumped waste on the map, attach a photo or video, and follow municipal crew verification through completion.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link href="/login/user">
+                  <Button className="h-11 px-6 bg-[#1A5E3B] hover:bg-[#14492D] text-white font-medium rounded-lg shadow-sm transition-all hover:-translate-y-0.5 active:translate-y-0">
+                    Login as Citizen
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </Link>
+                <Link href="/login/admin">
+                  <Button
+                    variant="outline"
+                    className="h-11 px-6 border-[#93C5FD] bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1E3A8A] font-medium rounded-lg transition-all hover:-translate-y-0.5 active:translate-y-0"
+                  >
+                    Login as Admin
+                  </Button>
+                </Link>
+              </div>
+
+              <div className="pt-6 border-t border-[#D5E3DA] grid sm:grid-cols-3 gap-4 text-sm">
+                <div className="p-3.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-[#1A5E3B] text-white flex items-center justify-center shrink-0">
+                    <MapPin className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-semibold text-[#064E3B]">Pin &amp; Search</div>
+                    <p className="text-[#166534] text-xs mt-0.5 leading-relaxed">Exact street coordinates via interactive map.</p>
+                  </div>
+                </div>
+                <div className="p-3.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-[#D97706] text-white flex items-center justify-center shrink-0">
+                    <Camera className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-semibold text-[#78350F]">Visual Proof</div>
+                    <p className="text-[#92400E] text-xs mt-0.5 leading-relaxed">AI check plus before/after cleanup logs.</p>
+                  </div>
+                </div>
+                <div className="p-3.5 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-[#2563EB] text-white flex items-center justify-center shrink-0">
+                    <Bell className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-semibold text-[#1E3A8A]">Status Alerts</div>
+                    <p className="text-[#1E40AF] text-xs mt-0.5 leading-relaxed">Live updates when crews clear a site.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="bg-white border border-[#D5E3DA] rounded-xl shadow-[0_6px_24px_rgba(20,26,22,0.08)] overflow-hidden">
+                <div className="px-6 py-4 bg-[#1A5E3B] text-white flex items-center justify-between">
+                  <span className="text-sm font-semibold">Select Portal</span>
+                  <span className="text-xs font-medium bg-[#FEF3C7] text-[#92400E] px-2.5 py-0.5 rounded-full">
+                    CivicX Dispatch
+                  </span>
+                </div>
+
+                <div className="divide-y divide-[#E2DDD3]">
+                  <Link
+                    href="/login/user"
+                    className="block p-6 hover:bg-[#ECFDF5]/60 transition-colors group"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-start gap-3.5 min-w-0">
+                        <div className="w-10 h-10 rounded-lg bg-[#1A5E3B] text-white flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
+                          <MapPin className="w-5 h-5" />
+                        </div>
+                        <div className="space-y-1 min-w-0">
+                          <h2 className="text-base font-semibold text-[#141A16] group-hover:text-[#1A5E3B] transition-colors">
+                            Citizen Portal
+                          </h2>
+                          <p className="text-sm text-[#57605A] leading-relaxed">
+                            Submit new garbage reports, upload site photos, and file follow-up complaints.
+                          </p>
+                        </div>
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-[#1A5E3B] group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+                    </div>
+                  </Link>
+
+                  <Link
+                    href="/login/admin"
+                    className="block p-6 hover:bg-[#EFF6FF]/70 transition-colors group"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-start gap-3.5 min-w-0">
+                        <div className="w-10 h-10 rounded-lg bg-[#2563EB] text-white flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
+                          <Shield className="w-5 h-5" />
+                        </div>
+                        <div className="space-y-1 min-w-0">
+                          <h2 className="text-base font-semibold text-[#141A16] group-hover:text-[#2563EB] transition-colors">
+                            Admin Portal
+                          </h2>
+                          <p className="text-sm text-[#57605A] leading-relaxed">
+                            Inspect live incident pins, approve incoming reports, and upload completion proof.
+                          </p>
+                        </div>
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-[#2563EB] group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+                    </div>
+                  </Link>
+                </div>
+
+                <div className="px-6 py-4 bg-[#FFFBEB] border-t border-[#FDE68A] flex flex-wrap items-center justify-between gap-2 text-xs text-[#92400E]">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#D97706]" />
+                    New resident?
+                  </span>
+                  <Link href="/register/user" className="font-semibold text-[#1A5E3B] hover:underline">
+                    Create a citizen account
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
-          <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 text-balance tracking-tight leading-tight">
-            Garbage Collection <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">Simplified.</span>
-          </h1>
-          <p className="text-xl text-slate-400 max-w-2xl mx-auto text-pretty leading-relaxed">
-            Report issues instantly, track resolution in real-time, and help keep your neighborhood pristine with our smart civic reporting tool.
-          </p>
         </div>
-
-        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto w-full px-4">
-          <Card className="group relative overflow-hidden bg-slate-800/40 border-white/5 hover:border-emerald-500/30 transition-all duration-500 hover:shadow-2xl hover:shadow-emerald-500/10 hover:-translate-y-2">
-            <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <CardHeader className="text-center pb-2 relative z-10">
-              <div className="mx-auto w-20 h-20 bg-slate-800/50 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500 border border-white/5 group-hover:border-emerald-500/30">
-                <Users className="w-10 h-10 text-emerald-400 group-hover:text-emerald-300 transition-colors" />
-              </div>
-              <CardTitle className="text-3xl font-bold text-white mb-2">Citizen Portal</CardTitle>
-              <CardDescription className="text-slate-400 text-lg">
-                Report garbage issues in your area
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="relative z-10 pt-6">
-              <Link href="/login/user">
-                <Button className="w-full h-12 text-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-900/20 hover:shadow-emerald-500/20 transition-all duration-300 group-hover:scale-[1.02]">
-                  Login as Citizen
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-
-          <Card className="group relative overflow-hidden bg-slate-800/40 border-white/5 hover:border-blue-500/30 transition-all duration-500 hover:shadow-2xl hover:shadow-blue-500/10 hover:-translate-y-2">
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <CardHeader className="text-center pb-2 relative z-10">
-              <div className="mx-auto w-20 h-20 bg-slate-800/50 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500 border border-white/5 group-hover:border-blue-500/30">
-                <Shield className="w-10 h-10 text-blue-400 group-hover:text-blue-300 transition-colors" />
-              </div>
-              <CardTitle className="text-3xl font-bold text-white mb-2">Admin Portal</CardTitle>
-              <CardDescription className="text-slate-400 text-lg">
-                Manage reports and operations
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="relative z-10 pt-6">
-              <Link href="/login/admin">
-                <Button variant="secondary" className="w-full h-12 text-lg bg-slate-700 hover:bg-slate-600 text-white border-0 shadow-lg hover:shadow-blue-500/10 transition-all duration-300 group-hover:scale-[1.02]">
-                  Login as Admin
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+      </main>
     </div>
   )
 }

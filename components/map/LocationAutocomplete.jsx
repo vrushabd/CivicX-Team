@@ -99,10 +99,10 @@ export default function LocationAutocomplete({ value, onChange, onSelect, classN
                     value={query}
                     onChange={handleInputChange}
                     placeholder="Search for a location..."
-                    className="pr-10 text-white bg-slate-700 border-slate-600 focus:ring-emerald-500"
+                    className="pr-10 text-[#141A16] bg-white border-[#D8D2C5] placeholder:text-[#8A928C] focus-visible:border-[#1A5E3B] focus-visible:ring-[#1A5E3B]/20 h-10"
                     onFocus={() => setIsOpen(true)}
                 />
-                <div className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[#57605A]">
                     {isLoading ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (

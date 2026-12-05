@@ -59,17 +59,17 @@ export default function UserDashboard() {
   const getStatusColor = (status) => {
     switch (status) {
       case "pending":
-        return "bg-yellow-500/10 text-yellow-600 border-yellow-500/20"
+        return "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]"
       case "approved":
-        return "bg-blue-500/10 text-blue-600 border-blue-500/20"
+        return "bg-[#DBEAFE] text-[#1E40AF] border-[#BFDBFE]"
       case "assigned":
-        return "bg-purple-500/10 text-purple-600 border-purple-500/20"
+        return "bg-[#EDE9FE] text-[#5B21B6] border-[#DDD6FE]"
       case "in-progress":
-        return "bg-orange-500/10 text-orange-600 border-orange-500/20"
+        return "bg-[#FFEDD5] text-[#9A3412] border-[#FED7AA]"
       case "completed":
-        return "bg-green-500/10 text-green-600 border-green-500/20"
+        return "bg-[#E5EFE8] text-[#14492D] border-[#C6DFCF]"
       default:
-        return "bg-gray-500/10 text-gray-600 border-gray-500/20"
+        return "bg-[#EDE9E0] text-[#57605A] border-[#D8D2C5]"
     }
   }
 
@@ -85,28 +85,30 @@ export default function UserDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 overflow-x-hidden">
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-slate-900/80 backdrop-blur-md transition-all duration-300 supports-[backdrop-filter]:bg-slate-900/60">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 group cursor-pointer">
-              <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-110 transition-transform duration-300">
-                <Leaf className="w-5 h-5 text-white" />
+    <div className="min-h-screen bg-[#F2F7F4] text-[#141A16] overflow-x-hidden">
+      <header className="sticky top-0 z-50 border-t-2 border-t-[#1A5E3B] border-b border-[#E2DDD3] bg-white/95 backdrop-blur-sm">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <Link href="/" className="flex items-center gap-2 shrink-0">
+              <div className="w-8 h-8 bg-[#1A5E3B] rounded-lg flex items-center justify-center text-white">
+                <Leaf className="w-4 h-4" />
               </div>
-              <span className="text-sm font-medium text-slate-300 group-hover:text-white transition-colors">CivicX</span>
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-white tracking-tight">Citizen Dashboard</h1>
-              <p className="text-slate-400 text-xs hidden md:block">Welcome back, {userEmail ? userEmail.split('@')[0] : 'User'}</p>
+              <span className="text-sm font-semibold text-[#141A16] hidden sm:inline">PickUpNow</span>
+            </Link>
+            <span className="text-[#D8D2C5] hidden sm:inline">/</span>
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-semibold text-[#141A16] tracking-tight truncate">Citizen Dashboard</h1>
+              <p className="text-[#57605A] text-xs hidden md:block truncate">{userEmail || 'User'}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2 text-white">
+          <div className="flex items-center gap-2 shrink-0">
             <NotificationSystem userEmail={userEmail} userRole="user" />
             <ComplaintModal userEmail={userEmail} />
             <Button
               variant="outline"
+              size="sm"
               onClick={handleLogout}
-              className="gap-2 bg-white/5 border-white/10 text-slate-300 hover:bg-red-500/20 hover:text-red-200 hover:border-red-500/30 transition-all duration-300 active:scale-95"
+              className="gap-2 bg-white border-[#D8D2C5] text-[#141A16] hover:bg-[#FEF2F2] hover:text-[#991B1B] hover:border-[#FECACA] transition-colors"
             >
               <LogOut className="w-4 h-4" />
               <span className="hidden md:inline">Logout</span>
@@ -115,31 +117,56 @@ export default function UserDashboard() {
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in duration-500">
-        {/* Stats Section */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E2DDD3]">
           <div>
-            <h2 className="text-2xl font-bold text-white tracking-tight">Your Reports</h2>
-            <p className="text-slate-400 mt-1">Track the status of your civic issue reports</p>
+            <h2 className="font-display text-3xl font-medium text-[#141A16] tracking-tight">Your Reports</h2>
+            <p className="text-[#57605A] text-sm mt-1">Track the status of your civic issue reports</p>
           </div>
-          <Link href="/report/new">
-            <Button className="gap-2 bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-900/20 hover:shadow-emerald-500/20 transition-all duration-300 hover:scale-105 active:scale-95 h-10 px-6">
+          <Link href="/report/new" className="shrink-0">
+            <Button className="w-full sm:w-auto gap-2 bg-[#1A5E3B] hover:bg-[#14492D] text-white h-10 px-5 rounded-lg font-medium shadow-sm transition-all hover:-translate-y-0.5">
               <Plus className="w-4 h-4" />
               New Report
             </Button>
           </Link>
         </div>
 
+        {/* Summary Strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div className="bg-white border border-[#E2DDD3] rounded-xl p-4">
+            <div className="text-xs font-medium text-[#57605A]">Total Reports</div>
+            <div className="text-2xl font-semibold text-[#141A16] mt-1 tabular-nums">{reports.length}</div>
+          </div>
+          <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-xl p-4">
+            <div className="text-xs font-medium text-[#92400E]">Pending Review</div>
+            <div className="text-2xl font-semibold text-[#B45309] mt-1 tabular-nums">
+              {reports.filter((r) => r.status === "pending").length}
+            </div>
+          </div>
+          <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl p-4">
+            <div className="text-xs font-medium text-[#1E40AF]">Approved</div>
+            <div className="text-2xl font-semibold text-[#1D4ED8] mt-1 tabular-nums">
+              {reports.filter((r) => r.status === "approved").length}
+            </div>
+          </div>
+          <div className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl p-4">
+            <div className="text-xs font-medium text-[#065F46]">Completed</div>
+            <div className="text-2xl font-semibold text-[#1A5E3B] mt-1 tabular-nums">
+              {reports.filter((r) => r.status === "completed").length}
+            </div>
+          </div>
+        </div>
+
         {reports.length === 0 ? (
-          <Card className="text-center py-16 bg-slate-800/40 border-white/5 border-dashed">
+          <Card className="text-center py-16 bg-white border-[#E2DDD3] border-dashed rounded-xl">
             <CardContent>
-              <div className="mx-auto w-20 h-20 bg-slate-800 rounded-full flex items-center justify-center mb-6 animate-in zoom-in duration-500">
-                <MapPin className="w-10 h-10 text-slate-500/50" />
+              <div className="mx-auto w-14 h-14 bg-[#E5EFE8] rounded-full flex items-center justify-center mb-5">
+                <MapPin className="w-6 h-6 text-[#1A5E3B]" />
               </div>
-              <h3 className="text-xl font-semibold mb-2 text-white">No reports yet</h3>
-              <p className="text-slate-400 mb-8 max-w-sm mx-auto">Start by reporting a civic issue in your area to help improve your community.</p>
+              <h3 className="text-lg font-semibold mb-1.5 text-[#141A16]">No reports yet</h3>
+              <p className="text-[#57605A] text-sm mb-6 max-w-sm mx-auto">Start by reporting a civic issue in your area to help improve your community.</p>
               <Link href="/report/new">
-                <Button className="bg-emerald-600 hover:bg-emerald-500 text-white h-11 px-8 shadow-lg shadow-emerald-500/20 transition-all duration-300 hover:scale-105 active:scale-95">
+                <Button className="bg-[#1A5E3B] hover:bg-[#14492D] text-white h-10 px-6 rounded-lg font-medium">
                   Create Your First Report
                 </Button>
               </Link>
@@ -147,22 +174,30 @@ export default function UserDashboard() {
           </Card>
         ) : (
           <div className="grid gap-6 md:grid-cols-2">
-            {reports.map((report, index) => (
+            {reports.map((report) => {
+              const topStripe =
+                report.status === "completed"
+                  ? "border-t-4 border-t-[#1A5E3B]"
+                  : report.status === "approved"
+                  ? "border-t-4 border-t-[#2563EB]"
+                  : report.status === "pending"
+                  ? "border-t-4 border-t-[#D97706]"
+                  : "border-t-4 border-t-[#9CA3AF]"
+              return (
               <Card
                 key={report.id}
-                className="hover:shadow-xl transition-all duration-300 bg-slate-800/40 border-white/5 hover:border-emerald-500/30 hover:bg-slate-800/60 group animate-in fade-in slide-in-from-bottom-4 flex flex-col"
-                style={{ animationDelay: `${index * 100}ms` }}
+                className={`overflow-hidden bg-white border-[#E2DDD3] ${topStripe} hover:border-[#1A5E3B]/40 shadow-[0_1px_4px_rgba(20,26,22,0.04)] hover:shadow-[0_6px_20px_rgba(20,26,22,0.07)] hover:-translate-y-0.5 transition-all duration-200 flex flex-col rounded-xl group`}
               >
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <CardTitle className="text-xl font-bold text-white group-hover:text-emerald-400 transition-colors line-clamp-1">{report.title}</CardTitle>
-                      <CardDescription className="flex items-center gap-2 mt-2 text-slate-400 line-clamp-1">
-                        <MapPin className="w-4 h-4 text-emerald-500/70 shrink-0" />
-                        {report.location}
+                <CardHeader className="pb-4">
+                  <div className="flex items-start justify-between gap-3 w-full min-w-0">
+                    <div className="flex-1 min-w-0">
+                      <CardTitle className="text-lg font-semibold text-[#141A16] break-words line-clamp-2">{report.title}</CardTitle>
+                      <CardDescription className="flex items-start gap-1.5 mt-1.5 text-[#57605A] text-sm min-w-0">
+                        <MapPin className="w-3.5 h-3.5 text-[#1A5E3B] shrink-0 mt-0.5" />
+                        <span className="break-words line-clamp-2">{report.location}</span>
                       </CardDescription>
                     </div>
-                    <Badge className={`gap-1.5 px-3 py-1 ${getStatusColor(report.status)} transition-all duration-300 group-hover:scale-105 shrink-0`}>
+                    <Badge className={`gap-1.5 px-2.5 py-1 border font-medium shrink-0 ${getStatusColor(report.status)}`}>
                       {getStatusIcon(report.status)}
                       {report.status.charAt(0).toUpperCase() + report.status.slice(1)}
                     </Badge>
@@ -170,70 +205,71 @@ export default function UserDashboard() {
                 </CardHeader>
                 <CardContent className="flex-1 flex flex-col">
                   {report.description && report.description !== "No description provided" && report.description.trim() !== "" && (
-                    <p className="text-slate-300 mb-6 leading-relaxed bg-slate-900/30 p-4 rounded-lg border border-white/5 line-clamp-3">{report.description}</p>
+                    <p className="text-[#141A16]/85 text-sm mb-5 leading-relaxed bg-[#FAF9F6] p-3.5 rounded-lg border border-[#E2DDD3] break-words line-clamp-3">{report.description}</p>
                   )}
                   {report.image && (
-                    <div className="mb-6 group-hover:opacity-100 transition-opacity mt-auto">
-                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Evidence Photo</p>
-                      <div className="overflow-hidden rounded-xl border border-white/10 group-hover:border-emerald-500/20 transition-colors">
+                    <div className="mb-5 mt-auto">
+                      <p className="text-xs font-medium text-[#57605A] mb-2">Evidence Photo</p>
+                      <div className="overflow-hidden rounded-lg border border-[#E2DDD3] bg-[#EDE9E0]/50 aspect-[16/10]">
                         <img
                           src={report.image || "/placeholder.svg"}
                           alt="Report evidence"
-                          className="w-full h-auto object-contain hover:scale-105 transition-transform duration-700 max-h-96"
+                          className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                         />
                       </div>
                     </div>
                   )}
                   {report.video && (
-                    <div className="mb-6 mt-auto">
-                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Evidence Video</p>
-                      <div className="overflow-hidden rounded-xl border border-white/10 bg-black">
+                    <div className="mb-5 mt-auto">
+                      <p className="text-xs font-medium text-[#57605A] mb-2">Evidence Video</p>
+                      <div className="overflow-hidden rounded-lg border border-[#E2DDD3] bg-black">
                         <video
                           src={report.video}
                           controls
-                          className="w-full h-auto object-contain max-h-96"
+                          className="w-full h-auto object-contain max-h-72"
                         />
                       </div>
                     </div>
                   )}
                   {report.status === 'completed' && report.completionImage && (
-                    <div className="mb-4 p-5 bg-emerald-950/20 border border-emerald-500/20 rounded-xl animate-in fade-in zoom-in duration-500 mt-auto">
-                      <p className="text-sm text-emerald-400 mb-3 font-semibold flex items-center gap-2">
+                    <div className="mb-5 p-4 bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg mt-auto">
+                      <p className="text-sm text-[#065F46] mb-2.5 font-semibold flex items-center gap-1.5">
                         <CheckCircle className="w-4 h-4" /> Completion Verified
                       </p>
-                      <div className="overflow-hidden rounded-lg border border-emerald-500/20 mb-3">
+                      <div className="overflow-hidden rounded-lg border border-[#A7F3D0] mb-2.5 bg-white aspect-[16/10]">
                         <img
                           src={report.completionImage}
                           alt="Completion evidence"
-                          className="w-full h-auto object-contain hover:scale-105 transition-transform duration-500 max-h-96"
+                          className="w-full h-full object-cover"
                         />
                       </div>
                       {report.completionNotes && (
-                        <div className="text-sm text-slate-300 mt-3 pl-3 border-l-2 border-emerald-500/30 line-clamp-2">
-                          <span className="font-medium text-emerald-400/80 block mb-1">Worker Notes:</span>
+                        <div className="text-sm text-[#141A16] mt-2.5 pl-3 border-l-2 border-[#1A5E3B]/40 break-words line-clamp-2">
+                          <span className="font-medium text-[#065F46] block text-xs mb-0.5">Worker Notes</span>
                           {report.completionNotes}
                         </div>
                       )}
                       {report.completedAt && (
-                        <p className="text-xs text-emerald-500/50 mt-3 text-right">
+                        <p className="text-xs text-[#57605A] mt-2.5 text-right tabular-nums">
                           Completed on {new Date(report.completedAt).toLocaleDateString()}
                         </p>
                       )}
                     </div>
                   )}
-                  <div className="flex items-center justify-between text-sm text-slate-500 mt-auto pt-6 border-t border-white/5">
-                    <span className="flex items-center gap-2">
-                      <Clock className="w-3 h-3" />
+                  <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#57605A] mt-auto pt-4 border-t border-[#E2DDD3]">
+                    <span className="flex items-center gap-1.5 tabular-nums">
+                      <Clock className="w-3.5 h-3.5" />
                       Reported on {new Date(report.createdAt).toLocaleDateString()}
                     </span>
-                    <div className="flex items-center gap-4">
-                      <Badge variant="outline" className="capitalize border-slate-700 text-slate-400">{report.type} Issue</Badge>
+                    <div className="flex items-center gap-2.5">
+                      <Badge variant="outline" className="capitalize border-[#D8D2C5] text-[#57605A] font-normal">{report.type} Issue</Badge>
                       <ComplaintModal userEmail={userEmail} report={report} />
                     </div>
                   </div>
                 </CardContent>
               </Card>
-            ))}
+              )
+            })}
           </div>
         )}
       </main>

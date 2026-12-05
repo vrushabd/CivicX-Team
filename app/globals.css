@@ -9,43 +9,39 @@ html {
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Updated theme to use green primary colors for CivicX branding */
-  --background: oklch(0.98 0 0);
-  --foreground: oklch(0.15 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.15 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.15 0 0);
-  --primary: oklch(0.45 0.15 140);
-  /* Green primary */
-  --primary-foreground: oklch(0.98 0 0);
-  --secondary: oklch(0.95 0 0);
-  --secondary-foreground: oklch(0.25 0 0);
-  --muted: oklch(0.95 0 0);
-  --muted-foreground: oklch(0.55 0 0);
-  --accent: oklch(0.9 0.05 140);
-  /* Light green accent */
-  --accent-foreground: oklch(0.25 0 0);
-  --destructive: oklch(0.55 0.25 25);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.9 0 0);
-  --input: oklch(0.9 0 0);
-  --ring: oklch(0.45 0.15 140);
-  /* Green ring */
-  --chart-1: oklch(0.55 0.25 25);
-  --chart-2: oklch(0.45 0.15 140);
-  --chart-3: oklch(0.6 0.2 140);
-  --chart-4: oklch(0.65 0.2 45);
-  --chart-5: oklch(0.5 0.2 300);
-  --radius: 0.5rem;
-  --sidebar: oklch(0.98 0 0);
-  --sidebar-foreground: oklch(0.15 0 0);
-  --sidebar-primary: oklch(0.45 0.15 140);
-  --sidebar-primary-foreground: oklch(0.98 0 0);
-  --sidebar-accent: oklch(0.95 0 0);
-  --sidebar-accent-foreground: oklch(0.25 0 0);
-  --sidebar-border: oklch(0.9 0 0);
-  --sidebar-ring: oklch(0.45 0.15 140);
+  --background: #F6F4EF;
+  --foreground: #141A16;
+  --card: #FFFFFF;
+  --card-foreground: #141A16;
+  --popover: #FFFFFF;
+  --popover-foreground: #141A16;
+  --primary: #1A5E3B;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EDE9E0;
+  --secondary-foreground: #141A16;
+  --muted: #EDE9E0;
+  --muted-foreground: #57605A;
+  --accent: #E5EFE8;
+  --accent-foreground: #14492D;
+  --destructive: #B91C1C;
+  --destructive-foreground: #FFFFFF;
+  --border: #E2DDD3;
+  --input: #D8D2C5;
+  --ring: #1A5E3B;
+  --chart-1: #B45309;
+  --chart-2: #1A5E3B;
+  --chart-3: #1D4ED8;
+  --chart-4: #B91C1C;
+  --chart-5: #57605A;
+  --radius: 0.625rem;
+  --sidebar: #F6F4EF;
+  --sidebar-foreground: #141A16;
+  --sidebar-primary: #1A5E3B;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #EDE9E0;
+  --sidebar-accent-foreground: #141A16;
+  --sidebar-border: #E2DDD3;
+  --sidebar-ring: #1A5E3B;
 }
 
 .dark {
@@ -88,8 +84,9 @@ html {
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -135,5 +132,23 @@ html {
 
   body {
     @apply bg-background text-foreground;
+  }
+
+  ::selection {
+    background-color: #1A5E3B;
+    color: #FFFFFF;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
