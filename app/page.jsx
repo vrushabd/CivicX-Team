@@ -12,7 +12,7 @@ export default function HomePage() {
             <div className="w-10 h-10 rounded-xl bg-[#1A5E3B] flex items-center justify-center text-white transition-transform duration-150 group-hover:scale-105 shadow-sm">
               <Leaf className="w-5 h-5" />
             </div>
-            <span className="text-lg font-bold tracking-tight text-[#141A16]">PickUpNow</span>
+            <span className="text-lg font-medium tracking-tight text-[#141A16]">PickUpNow</span>
           </Link>
 
           <nav className="flex items-center gap-2 sm:gap-3">
