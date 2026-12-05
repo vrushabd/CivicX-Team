@@ -3,11 +3,11 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Card } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { ArrowLeft, AlertCircle, Leaf, Mail, Lock, Eye, EyeOff, MapPin, Camera, Bell, ArrowRight, Sparkles } from "lucide-react"
+import { ArrowLeft, AlertCircle, Leaf, Mail, Lock, Eye, EyeOff, Users } from "lucide-react"
 import { authService } from "@/lib/auth-service"
 import { ThemeToggle } from "@/components/theme-toggle"
 
@@ -82,68 +82,30 @@ export default function UserLogin() {
             <ThemeToggle />
             <Link href="/" className="inline-flex items-center text-xs sm:text-sm font-medium text-[#57605A] hover:text-[#1A5E3B] transition-colors group whitespace-nowrap">
               <ArrowLeft className="w-4 h-4 mr-1 group-hover:-translate-x-0.5 transition-transform" />
-              <span className="hidden sm:inline">Back to </span>Home
+              <span className="hidden sm:inline">Back to&nbsp;</span>Home
             </Link>
           </div>
         </div>
       </header>
 
-      <div className="flex-1 flex items-center justify-center px-3 sm:px-6 py-8 sm:py-12">
-        <Card className="w-full max-w-4xl bg-white border-[#D5E3DA] shadow-[0_8px_30px_rgba(20,26,22,0.08)] rounded-2xl overflow-hidden py-0 gap-0 animate-enter">
-          <div className="grid md:grid-cols-12">
-            {/* Left Brand & Highlights Panel */}
-            <div className="md:col-span-5 bg-[#1A5E3B] text-white p-6 sm:p-8 flex flex-col justify-between gap-6">
-              <div className="space-y-5">
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-white/15 text-white px-3 py-1 rounded-full">
-                  <Sparkles className="w-3.5 h-3.5 text-[#FDE68A]" />
-                  Citizen Portal
-                </span>
+      <div className="flex-1 flex items-center justify-center px-4 py-10">
+        <div className="w-full max-w-md animate-enter">
+          <Card className="bg-white border-[#D5E3DA] shadow-[0_8px_28px_rgba(20,26,22,0.07)] rounded-2xl overflow-hidden py-0 gap-0">
+            <CardHeader className="bg-[#1A5E3B] text-white px-6 py-5">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+                  <Users className="w-5 h-5 text-white" />
+                </div>
                 <div>
-                  <h1 className="font-display text-2xl sm:text-3xl font-medium tracking-tight leading-tight">
-                    Keep your street clean and tracked.
-                  </h1>
-                  <p className="text-white/80 text-sm mt-2 leading-relaxed">
-                    Sign in to report issues in seconds and follow cleanup verification from start to finish.
-                  </p>
-                </div>
-
-                <div className="space-y-3 pt-2 text-sm">
-                  <div className="flex items-start gap-2.5">
-                    <div className="w-7 h-7 rounded-md bg-white/15 flex items-center justify-center shrink-0 mt-0.5">
-                      <Camera className="w-3.5 h-3.5 text-[#FDE68A]" />
-                    </div>
-                    <span className="text-white/90 text-xs sm:text-sm leading-snug">AI photo check auto-fills issue category &amp; urgency</span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <div className="w-7 h-7 rounded-md bg-white/15 flex items-center justify-center shrink-0 mt-0.5">
-                      <MapPin className="w-3.5 h-3.5 text-[#A7F3D0]" />
-                    </div>
-                    <span className="text-white/90 text-xs sm:text-sm leading-snug">View community map &amp; confirm nearby open reports</span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <div className="w-7 h-7 rounded-md bg-white/15 flex items-center justify-center shrink-0 mt-0.5">
-                      <Bell className="w-3.5 h-3.5 text-[#BFDBFE]" />
-                    </div>
-                    <span className="text-white/90 text-xs sm:text-sm leading-snug">Real-time notifications &amp; before/after cleanup proof</span>
-                  </div>
+                  <CardTitle className="font-display text-2xl font-medium text-white tracking-tight">Citizen Sign In</CardTitle>
+                  <CardDescription className="text-white/80 text-sm mt-0.5">
+                    Sign in to report and track civic issues
+                  </CardDescription>
                 </div>
               </div>
+            </CardHeader>
 
-              <div className="pt-4 border-t border-white/15 flex items-center justify-between text-xs text-white/80">
-                <span>Municipal staff?</span>
-                <Link href="/login/admin" className="font-semibold text-white hover:underline inline-flex items-center gap-1">
-                  Admin Login <ArrowRight className="w-3 h-3" />
-                </Link>
-              </div>
-            </div>
-
-            {/* Right Login Form */}
-            <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center">
-              <div className="mb-6">
-                <h2 className="font-display text-2xl font-medium text-[#141A16] tracking-tight">Citizen Sign In</h2>
-                <p className="text-sm text-[#57605A] mt-1">Enter your account credentials to continue.</p>
-              </div>
-
+            <CardContent className="p-6">
               <form onSubmit={handleLogin} className="space-y-4">
                 {error && (
                   <div className="flex items-start gap-2.5 p-3.5 text-sm text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-lg">
@@ -200,33 +162,38 @@ export default function UserLogin() {
                   {isLoading ? "Signing in..." : "Sign In"}
                 </Button>
 
-                <p className="text-sm text-center text-[#57605A] pt-1">
-                  Don&apos;t have an account?{" "}
-                  <Link href="/register/user" className="text-[#1A5E3B] hover:underline font-semibold">
-                    Create Account
+                <div className="flex items-center justify-between text-xs sm:text-sm text-[#57605A] pt-1">
+                  <span>
+                    New here?{" "}
+                    <Link href="/register/user" className="text-[#1A5E3B] hover:underline font-semibold">
+                      Sign Up
+                    </Link>
+                  </span>
+                  <Link href="/login/admin" className="text-[#57605A] hover:text-[#141A16] hover:underline">
+                    Admin Login →
                   </Link>
-                </p>
+                </div>
               </form>
 
-              <div className="mt-5 p-3.5 bg-[#FFFBEB] rounded-xl border border-[#FDE68A] flex flex-wrap items-center justify-between gap-2">
-                <div className="text-xs text-[#92400E]">
-                  <strong className="font-semibold">Demo Account:</strong>{" "}
+              <div className="mt-5 p-3 bg-[#FFFBEB] rounded-xl border border-[#FDE68A] flex items-center justify-between gap-2">
+                <p className="text-xs text-[#92400E] min-w-0 truncate">
+                  <strong>Demo:</strong>{" "}
                   <span className="font-mono select-all">user@civicx.com</span> /{" "}
                   <span className="font-mono select-all">civix123</span>
-                </div>
+                </p>
                 <Button
                   type="button"
                   size="sm"
                   variant="outline"
                   onClick={fillDemo}
-                  className="h-7 px-2.5 text-xs bg-white border-[#FDE68A] text-[#92400E] hover:bg-[#FEF3C7]"
+                  className="h-7 px-2.5 text-xs bg-white border-[#FDE68A] text-[#92400E] hover:bg-[#FEF3C7] shrink-0"
                 >
                   Use Demo
                 </Button>
               </div>
-            </div>
-          </div>
-        </Card>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   )
