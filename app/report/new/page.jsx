@@ -39,6 +39,7 @@ const ReportMap = nextDynamic(() => import("@/components/map/ReportMap"), {
   ssr: false,
 });
 import LocationAutocomplete from "@/components/map/LocationAutocomplete";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function NewReport() {
   const [formData, setFormData] = useState({
@@ -379,13 +380,16 @@ export default function NewReport() {
             </div>
             <span className="text-base font-medium tracking-tight text-[#141A16]">PickUpNow</span>
           </Link>
-          <Link
-            href="/dashboard/user"
-            className="inline-flex items-center text-sm font-medium text-[#57605A] hover:text-[#1A5E3B] transition-colors group"
-          >
-            <ArrowLeft className="w-4 h-4 mr-1.5 group-hover:-translate-x-0.5 transition-transform" />
-            Back to Dashboard
-          </Link>
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <Link
+              href="/dashboard/user"
+              className="inline-flex items-center text-sm font-medium text-[#57605A] hover:text-[#1A5E3B] transition-colors group"
+            >
+              <ArrowLeft className="w-4 h-4 mr-1.5 group-hover:-translate-x-0.5 transition-transform" />
+              Back to Dashboard
+            </Link>
+          </div>
         </div>
       </header>
 

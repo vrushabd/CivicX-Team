@@ -24,6 +24,7 @@ import {
 import { AlertCircle, CheckCircle, Clock, MapPin, Eye, LogOut, BarChart3, Filter, Leaf, Camera, Upload, Trash2, Map as MapIcon, Search, Plus, Download, ExternalLink, Copy, Check, Mail, Calendar, ThumbsUp, ArrowUpDown } from "lucide-react"
 import { uploadImage, updateReport, getReports, createNotification, deleteReport, getLocationReferences, addLocationReference, getReportConfirmations } from "@/lib/data-service"
 import { authService } from "@/lib/auth-service"
+import { ThemeToggle } from "@/components/theme-toggle"
 import LocationAutocomplete from "@/components/map/LocationAutocomplete"
 import nextDynamic from "next/dynamic"
 // import { getImageForLocation, LOCATION_IMAGES } from "@/lib/location-images" // Replaced by dynamic DB fetch
@@ -393,6 +394,7 @@ export default function AdminDashboard() {
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle />
             <NotificationSystem userEmail={userEmail} userRole="admin" />
             <Button
               variant="outline"

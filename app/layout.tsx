@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next"
 
 import { Suspense } from "react"
 import { Toaster } from "sonner"
+import { ThemeProvider } from "@/components/providers/theme-provider"
 import "./globals.css"
 
 const instrumentSans = Instrument_Sans({
@@ -36,13 +37,15 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={`font-sans antialiased bg-[#F6F4EF] text-[#141A16] ${instrumentSans.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}>
-        <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#F6F4EF] text-[#57605A] text-sm">Loading...</div>}>
-          {children}
-        </Suspense>
-        <Toaster position="top-right" richColors />
-        <Analytics />
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+          <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#F6F4EF] text-[#57605A] text-sm">Loading...</div>}>
+            {children}
+          </Suspense>
+          <Toaster position="top-right" richColors />
+          <Analytics />
+        </ThemeProvider>
       </body>
     </html>
   )

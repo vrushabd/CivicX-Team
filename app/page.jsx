@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { ArrowRight, Leaf, MapPin, CheckCircle2, Shield, Camera, Bell } from "lucide-react"
 import { TypingPhrase } from "@/components/typing-phrase"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 export default function HomePage() {
   return (
@@ -16,6 +17,7 @@ export default function HomePage() {
           </Link>
 
           <nav className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
             <Link
               href="/login/user"
               className="text-sm font-medium text-[#57605A] hover:text-[#1A5E3B] px-2.5 sm:px-3 py-1.5 rounded-md transition-colors"

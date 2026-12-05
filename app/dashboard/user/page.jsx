@@ -22,6 +22,7 @@ import { BeforeAfterSlider, formatResolutionTime } from "@/components/before-aft
 import { Plus, MapPin, Clock, CheckCircle, AlertCircle, LogOut, Leaf, Search, RefreshCw, Eye, ExternalLink, Copy, Check, Calendar, ThumbsUp, Map as MapIcon } from "lucide-react"
 import { getUserReports, getReports, confirmReport, getReportConfirmations } from "@/lib/data-service"
 import { authService } from "@/lib/auth-service"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 const CommunityMap = nextDynamic(() => import("@/components/map/AdminMap"), {
   ssr: false,
@@ -175,6 +176,7 @@ export default function UserDashboard() {
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle />
             <NotificationSystem userEmail={userEmail} userRole="user" />
             <ComplaintModal userEmail={userEmail} />
             <Button

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Shield, ArrowLeft, AlertCircle, Leaf } from "lucide-react"
 import { authService } from "@/lib/auth-service"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 export default function AdminLogin() {
   const [email, setEmail] = useState("")
@@ -81,10 +82,13 @@ export default function AdminLogin() {
             </div>
             <span className="text-base font-medium tracking-tight text-[#141A16]">PickUpNow</span>
           </Link>
-          <Link href="/" className="inline-flex items-center text-sm font-medium text-[#57605A] hover:text-[#141A16] transition-colors group">
-            <ArrowLeft className="w-4 h-4 mr-1.5 group-hover:-translate-x-0.5 transition-transform" />
-            Back to Home
-          </Link>
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <Link href="/" className="inline-flex items-center text-sm font-medium text-[#57605A] hover:text-[#141A16] transition-colors group">
+              <ArrowLeft className="w-4 h-4 mr-1.5 group-hover:-translate-x-0.5 transition-transform" />
+              Back to Home
+            </Link>
+          </div>
         </div>
       </header>
 
