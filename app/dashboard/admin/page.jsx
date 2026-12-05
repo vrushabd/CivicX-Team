@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dialog"
 import { AlertCircle, CheckCircle, Clock, MapPin, Eye, LogOut, BarChart3, Filter, Leaf, Camera, Upload, Trash2, Map as MapIcon, Search, Plus, Download, ExternalLink, Copy, Check, Mail, Calendar, ThumbsUp, ArrowUpDown } from "lucide-react"
 import { uploadImage, updateReport, getReports, createNotification, deleteReport, getLocationReferences, addLocationReference, getReportConfirmations } from "@/lib/data-service"
+import { authService } from "@/lib/auth-service"
 import LocationAutocomplete from "@/components/map/LocationAutocomplete"
 import nextDynamic from "next/dynamic"
 // import { getImageForLocation, LOCATION_IMAGES } from "@/lib/location-images" // Replaced by dynamic DB fetch
@@ -106,9 +107,16 @@ export default function AdminDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []) // Only run once on mount - router dependency causes infinite re-renders
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await authService.signOut()
+    } catch {
+      // ignore signOut errors
+    }
     localStorage.removeItem("userRole")
     localStorage.removeItem("userEmail")
+    localStorage.removeItem("userName")
+    localStorage.removeItem("currentUser")
     router.push("/")
   }
 

@@ -71,9 +71,21 @@ export default function NewReport() {
   // only run in browser
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const role = localStorage.getItem("userRole");
+    let role = localStorage.getItem("userRole");
+    if (!role) {
+      try {
+        const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+        if (currentUser?.email) {
+          role = currentUser.role || "user";
+          localStorage.setItem("userRole", role);
+          localStorage.setItem("userEmail", currentUser.email);
+        }
+      } catch {
+        // ignore
+      }
+    }
     if (role !== "user") {
-      router.push("/");
+      router.push("/login/user");
       return;
     }
 

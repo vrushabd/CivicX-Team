@@ -30,6 +30,10 @@ export default function SignUpPage() {
       // Create account using auth service (Firebase or localStorage)
       await authService.signUp(email, password, name)
 
+      localStorage.setItem("userRole", "user")
+      localStorage.setItem("userEmail", email)
+      localStorage.setItem("userName", name || "User")
+
       alert("Account created successfully 🎉")
       window.location.href = "/dashboard/user"
     } catch (error) {

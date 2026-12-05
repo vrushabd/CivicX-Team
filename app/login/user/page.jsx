@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -16,6 +16,12 @@ export default function UserLogin() {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState("")
   const router = useRouter()
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && localStorage.getItem("userRole") === "user" && localStorage.getItem("userEmail")) {
+      router.replace("/dashboard/user")
+    }
+  }, [router])
 
   const handleLogin = async (e) => {
     e.preventDefault()

@@ -21,6 +21,7 @@ import { ComplaintModal } from "@/components/complaint-modal"
 import { BeforeAfterSlider, formatResolutionTime } from "@/components/before-after-slider"
 import { Plus, MapPin, Clock, CheckCircle, AlertCircle, LogOut, Leaf, Search, RefreshCw, Eye, ExternalLink, Copy, Check, Calendar, ThumbsUp, Map as MapIcon } from "lucide-react"
 import { getUserReports, getReports, confirmReport, getReportConfirmations } from "@/lib/data-service"
+import { authService } from "@/lib/auth-service"
 
 const CommunityMap = nextDynamic(() => import("@/components/map/AdminMap"), {
   ssr: false,
@@ -70,14 +71,25 @@ export default function UserDashboard() {
   useEffect(() => {
     if (typeof window === "undefined") return
 
-    const role = localStorage.getItem("userRole")
-    const email = localStorage.getItem("userEmail")
+    let role = localStorage.getItem("userRole")
+    let email = localStorage.getItem("userEmail")
 
-    console.log("User Dashboard Auth Check:", { role, email })
+    if (!role || !email) {
+      try {
+        const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null")
+        if (currentUser?.email) {
+          role = currentUser.role || "user"
+          email = currentUser.email
+          localStorage.setItem("userRole", role)
+          localStorage.setItem("userEmail", email)
+        }
+      } catch {
+        // ignore parse error
+      }
+    }
 
-    if (role !== "user") {
-      console.warn("Invalid role for user dashboard, redirecting:", role)
-      router.push("/")
+    if (role !== "user" || !email) {
+      router.push("/login/user")
       return
     }
 
@@ -86,9 +98,16 @@ export default function UserDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []) // Only run once on mount - router dependency causes infinite re-renders
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await authService.signOut()
+    } catch {
+      // ignore signOut errors
+    }
     localStorage.removeItem("userRole")
     localStorage.removeItem("userEmail")
+    localStorage.removeItem("userName")
+    localStorage.removeItem("currentUser")
     router.push("/")
   }
 
@@ -143,7 +162,7 @@ export default function UserDashboard() {
       <header className="sticky top-0 z-50 border-t-2 border-t-[#1A5E3B] border-b border-[#E2DDD3] bg-white/95 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <Link href="/" className="flex items-center gap-2.5 shrink-0">
+            <Link href="/dashboard/user" className="flex items-center gap-2.5 shrink-0">
               <div className="w-9 h-9 bg-[#1A5E3B] rounded-lg flex items-center justify-center text-white shadow-sm">
                 <Leaf className="w-[18px] h-[18px]" />
               </div>
