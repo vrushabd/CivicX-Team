@@ -41,9 +41,8 @@ export default function HomePage() {
           <div className="grid lg:grid-cols-12 gap-8 lg:gap-14 items-center">
             <div className="lg:col-span-7 space-y-5 sm:space-y-6 animate-enter">
               <h1 className="font-display text-[2rem] sm:text-5xl lg:text-[3.5rem] font-medium text-[#141A16] tracking-[-0.025em] leading-[1.1] text-balance">
-                Neighborhood waste reporting, tracked from{" "}
-                <TypingPhrase text="street photo" />{" "}
-                to cleared site.
+                Neighborhood waste reporting, tracked from street photo to{" "}
+                <TypingPhrase text="cleared site." />
               </h1>
 
               <p className="text-base sm:text-lg text-[#57605A] max-w-xl leading-relaxed text-pretty">
