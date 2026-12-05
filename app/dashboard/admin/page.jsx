@@ -31,7 +31,7 @@ import nextDynamic from "next/dynamic"
 
 const AdminMap = nextDynamic(() => import("@/components/map/AdminMap"), {
   ssr: false,
-  loading: () => <div className="w-full h-full bg-slate-800 animate-pulse rounded-lg flex items-center justify-center text-slate-500">Loading Map...</div>
+  loading: () => <div className="w-full h-full bg-[#EDE9E0] animate-pulse rounded-lg flex items-center justify-center text-[#57605A] text-sm">Loading Map...</div>
 })
 
 export default function AdminDashboard() {
@@ -579,9 +579,12 @@ export default function AdminDashboard() {
                         </Button>
                       </div>
                     ) : (
-                      <div className="h-full flex flex-col items-center justify-center text-[#57605A] p-4 text-center">
-                        <Search className="w-8 h-8 opacity-30 mb-2" />
-                        <p className="text-sm">Search or click a map pin to inspect report details.</p>
+                      <div className="h-full min-h-[220px] flex flex-col items-center justify-center text-[#57605A] p-4 text-center">
+                        <div className="w-11 h-11 rounded-full bg-[#EDE9E0] flex items-center justify-center mb-3">
+                          <Search className="w-5 h-5 opacity-70" />
+                        </div>
+                        <p className="text-sm font-medium text-[#141A16]">No pin selected</p>
+                        <p className="text-xs mt-1 max-w-[200px]">Search an area or click a map pin to inspect details.</p>
                       </div>
                     )}
                   </CardContent>

@@ -361,7 +361,16 @@ html {
   color: #F1F5F9;
 }
 
+.dark [role="tab"][data-state="active"],
 .dark [data-state="active"].data-\[state\=active\]\:bg-white {
   background-color: #243040 !important;
   color: #F1F5F9 !important;
+}
+
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.92);
+}
+
+.dark .leaflet-container {
+  background: #0f172a;
 }
