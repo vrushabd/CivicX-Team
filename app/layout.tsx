@@ -39,7 +39,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`font-sans antialiased bg-[#F6F4EF] text-[#141A16] ${instrumentSans.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}>
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="civicx-theme">
           <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#F6F4EF] text-[#57605A] text-sm">Loading...</div>}>
             {children}
           </Suspense>
