@@ -94,8 +94,8 @@ export default function AdminLogin() {
 
       <div className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
-          <Card className="bg-white border-[#E2DDD3] shadow-[0_4px_20px_rgba(20,26,22,0.06)] rounded-xl overflow-hidden">
-            <CardHeader className="bg-[#1E3A8A] text-white pb-5 pt-6">
+          <Card className="bg-white border-[#E2DDD3] shadow-[0_4px_20px_rgba(20,26,22,0.06)] rounded-xl overflow-hidden py-0 gap-0">
+            <CardHeader className="bg-[#1E3A8A] text-white px-6 py-5">
               <div className="flex items-center gap-2 text-xs font-medium text-[#BFDBFE] mb-1">
                 <Shield className="w-3.5 h-3.5" />
                 Municipal Operations
@@ -105,7 +105,7 @@ export default function AdminLogin() {
                 Manage civic reports, incident map pins, and crew completions.
               </CardDescription>
             </CardHeader>
-            <CardContent className="pt-6">
+            <CardContent className="p-6">
               <form onSubmit={handleLogin} className="space-y-4">
                 {error && (
                   <div className="flex items-start gap-2.5 p-3.5 text-sm text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-lg">

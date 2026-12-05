@@ -161,9 +161,9 @@ export default function UserDashboard() {
   return (
     <div className="min-h-screen bg-[#F2F7F4] text-[#141A16] overflow-x-hidden">
       <header className="sticky top-0 z-50 border-t-2 border-t-[#1A5E3B] border-b border-[#E2DDD3] bg-white/95 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <Link href="/dashboard/user" className="flex items-center gap-2.5 shrink-0">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Link href="/dashboard/user" className="flex items-center gap-2 sm:gap-2.5 shrink-0">
               <div className="w-9 h-9 bg-[#1A5E3B] rounded-lg flex items-center justify-center text-white shadow-sm">
                 <Leaf className="w-[18px] h-[18px]" />
               </div>
@@ -171,11 +171,11 @@ export default function UserDashboard() {
             </Link>
             <span className="text-[#D8D2C5] hidden sm:inline">/</span>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-semibold text-[#141A16] tracking-tight truncate">Citizen Dashboard</h1>
+              <h1 className="text-sm sm:text-lg font-semibold text-[#141A16] tracking-tight truncate">Citizen Dashboard</h1>
               <p className="text-[#57605A] text-xs hidden md:block truncate">{userEmail || 'User'}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <ThemeToggle />
             <NotificationSystem userEmail={userEmail} userRole="user" />
             <ComplaintModal userEmail={userEmail} />
@@ -183,7 +183,7 @@ export default function UserDashboard() {
               variant="outline"
               size="sm"
               onClick={handleLogout}
-              className="gap-2 bg-white border-[#D8D2C5] text-[#141A16] hover:bg-[#FEF2F2] hover:text-[#991B1B] hover:border-[#FECACA] transition-colors"
+              className="h-9 px-2.5 sm:px-3 gap-2 bg-white border-[#D8D2C5] text-[#141A16] hover:bg-[#FEF2F2] hover:text-[#991B1B] hover:border-[#FECACA] transition-colors"
             >
               <LogOut className="w-4 h-4" />
               <span className="hidden md:inline">Logout</span>
@@ -237,16 +237,16 @@ export default function UserDashboard() {
           <TabsList className="grid w-full max-w-md grid-cols-2 bg-[#E2ECE6] border border-[#C6DFCF] p-1 rounded-lg">
             <TabsTrigger
               value="my-reports"
-              className="rounded-md data-[state=active]:bg-white data-[state=active]:text-[#141A16] data-[state=active]:shadow-sm text-[#57605A] font-medium"
+              className="rounded-md text-xs sm:text-sm data-[state=active]:bg-white data-[state=active]:text-[#141A16] data-[state=active]:shadow-sm text-[#57605A] font-medium"
             >
               My Reports ({reports.length})
             </TabsTrigger>
             <TabsTrigger
               value="community"
-              className="rounded-md data-[state=active]:bg-white data-[state=active]:text-[#1A5E3B] data-[state=active]:shadow-sm text-[#57605A] font-medium flex items-center gap-1.5"
+              className="rounded-md text-xs sm:text-sm data-[state=active]:bg-white data-[state=active]:text-[#1A5E3B] data-[state=active]:shadow-sm text-[#57605A] font-medium flex items-center justify-center gap-1.5"
             >
-              <MapIcon className="w-3.5 h-3.5" />
-              Community Map ({communityReports.filter((r) => r.status !== "completed" && r.status !== "rejected").length})
+              <MapIcon className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Community Map ({communityReports.filter((r) => r.status !== "completed" && r.status !== "rejected").length})</span>
             </TabsTrigger>
           </TabsList>
 
@@ -464,7 +464,7 @@ export default function UserDashboard() {
 
           <TabsContent value="community" className="space-y-6">
             <div className="grid lg:grid-cols-3 gap-6">
-              <Card className="lg:col-span-2 bg-white border-[#E2DDD3] rounded-xl overflow-hidden h-[420px]">
+              <Card className="lg:col-span-2 bg-white border-[#E2DDD3] rounded-xl overflow-hidden h-[300px] sm:h-[420px]">
                 <CardContent className="p-0 h-full">
                   <CommunityMap
                     reports={communityReports.filter((r) => r.status !== "rejected")}
@@ -476,7 +476,7 @@ export default function UserDashboard() {
                 </CardContent>
               </Card>
 
-              <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+              <div className="space-y-3 lg:max-h-[420px] lg:overflow-y-auto lg:pr-1">
                 <div className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl p-3.5">
                   <h3 className="text-sm font-semibold text-[#065F46]">Nearby Open Issues</h3>
                   <p className="text-xs text-[#166534] mt-0.5">
@@ -536,7 +536,7 @@ export default function UserDashboard() {
 
         {/* Report Details Modal */}
         <Dialog open={isDetailOpen} onOpenChange={setIsDetailOpen}>
-          <DialogContent className="max-w-xl bg-white border-[#E2DDD3] text-[#141A16] max-h-[90vh] overflow-y-auto p-0">
+          <DialogContent className="w-[calc(100vw-1.5rem)] max-w-xl bg-white border-[#E2DDD3] text-[#141A16] max-h-[90vh] overflow-y-auto p-0">
             <DialogHeader className="bg-[#1A5E3B] text-white px-6 py-5 rounded-t-lg">
               <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
                 <DialogTitle className="font-display text-2xl font-medium text-white break-words">

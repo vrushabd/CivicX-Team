@@ -91,12 +91,12 @@ export function ComplaintModal({ userEmail, report }) {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-2 border-[#D8D2C5] bg-white text-[#991B1B] hover:bg-[#FEF2F2] hover:border-[#FECACA] hover:text-[#991B1B]">
+                <Button variant="outline" size="sm" className="h-9 px-2.5 sm:px-3 gap-2 border-[#D8D2C5] bg-white text-[#991B1B] hover:bg-[#FEF2F2] hover:border-[#FECACA] hover:text-[#991B1B]">
                     <MessageSquare className="w-4 h-4" />
                     <span className="hidden sm:inline">File Complaint</span>
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px] bg-white border-[#E2DDD3] text-[#141A16]">
+            <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-[425px] bg-white border-[#E2DDD3] text-[#141A16]">
                 <DialogHeader>
                     <DialogTitle className="font-display text-xl font-medium text-[#141A16]">File a Complaint</DialogTitle>
                     <DialogDescription className="text-[#57605A]">

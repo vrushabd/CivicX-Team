@@ -379,9 +379,9 @@ export default function AdminDashboard() {
   return (
     <div className="min-h-screen bg-[#F2F5FA] text-[#141A16] overflow-x-hidden">
       <header className="sticky top-0 z-50 border-t-2 border-t-[#1E3A8A] border-b border-[#E2DDD3] bg-white/95 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex items-center gap-2.5 shrink-0">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
               <div className="w-9 h-9 bg-[#1A5E3B] rounded-lg flex items-center justify-center text-white shadow-sm">
                 <Leaf className="w-[18px] h-[18px]" />
               </div>
@@ -389,18 +389,18 @@ export default function AdminDashboard() {
             </div>
             <span className="text-[#D8D2C5] hidden sm:inline">/</span>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-semibold text-[#141A16] tracking-tight truncate">Admin Dashboard</h1>
+              <h1 className="text-sm sm:text-lg font-semibold text-[#141A16] tracking-tight truncate">Admin Dashboard</h1>
               <p className="text-[#57605A] text-xs hidden md:block">Municipal Services Management</p>
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <ThemeToggle />
             <NotificationSystem userEmail={userEmail} userRole="admin" />
             <Button
               variant="outline"
               size="sm"
               onClick={handleLogout}
-              className="gap-2 bg-white border-[#D8D2C5] text-[#141A16] hover:bg-[#FEF2F2] hover:text-[#991B1B] hover:border-[#FECACA] transition-colors"
+              className="h-9 px-2.5 sm:px-3 gap-2 bg-white border-[#D8D2C5] text-[#141A16] hover:bg-[#FEF2F2] hover:text-[#991B1B] hover:border-[#FECACA] transition-colors"
             >
               <LogOut className="w-4 h-4" />
               <span className="hidden sm:inline">Logout</span>
@@ -450,9 +450,9 @@ export default function AdminDashboard() {
 
             {/* Map Search Section */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-auto lg:h-[680px] mb-8">
-              <div className="lg:col-span-2 flex flex-col gap-4 min-h-[420px] lg:h-full">
+              <div className="lg:col-span-2 flex flex-col gap-4 lg:h-full">
                 <Card className="bg-white border-[#E2DDD3] flex-shrink-0 rounded-xl">
-                  <CardContent className="p-3.5 flex gap-3 items-center">
+                  <CardContent className="p-3 sm:p-3.5 flex gap-2 sm:gap-3 items-center">
                     <div className="flex-1">
                       <LocationAutocomplete
                         value={mapLocation}
@@ -518,7 +518,7 @@ export default function AdminDashboard() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-white border-[#E2DDD3] flex-grow overflow-hidden rounded-xl">
+                <Card className="bg-white border-[#E2DDD3] h-[320px] sm:h-[400px] lg:h-auto lg:flex-grow overflow-hidden rounded-xl">
                   <CardContent className="p-0 h-full">
                     <AdminMap
                       reports={reports}
@@ -913,7 +913,7 @@ export default function AdminDashboard() {
         </Tabs>
 
         <Dialog open={isManageOpen} onOpenChange={setIsManageOpen}>
-          <DialogContent className="max-w-2xl bg-white border-[#E2DDD3] text-[#141A16] max-h-[90vh] overflow-y-auto p-0">
+          <DialogContent className="w-[calc(100vw-1.5rem)] max-w-2xl bg-white border-[#E2DDD3] text-[#141A16] max-h-[90vh] overflow-y-auto p-0">
             <DialogHeader className="bg-[#1E3A8A] text-white px-6 py-5 rounded-t-lg">
               <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
                 <DialogTitle className="font-display text-2xl font-medium text-white break-words">

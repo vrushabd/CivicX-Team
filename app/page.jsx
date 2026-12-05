@@ -8,28 +8,28 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-[#F2F7F4] bg-[radial-gradient(circle_at_top_left,_#DCFCE7_0%,_transparent_42%),radial-gradient(circle_at_bottom_right,_#DBEAFE_0%,_transparent_42%)] text-[#141A16] flex flex-col">
       <header className="border-b border-[#D5E3DA] bg-white/90 backdrop-blur-sm sticky top-0 z-50 border-t-2 border-t-[#1A5E3B]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
             <div className="w-9 h-9 rounded-lg bg-[#1A5E3B] flex items-center justify-center text-white transition-transform duration-150 group-hover:scale-105 shadow-sm">
               <Leaf className="w-[18px] h-[18px]" />
             </div>
             <span className="text-base font-medium tracking-tight text-[#141A16]">PickUpNow</span>
           </Link>
 
-          <nav className="flex items-center gap-2 sm:gap-3">
+          <nav className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <ThemeToggle />
             <Link
               href="/login/user"
-              className="text-sm font-medium text-[#57605A] hover:text-[#1A5E3B] px-2.5 sm:px-3 py-1.5 rounded-md transition-colors"
+              className="text-xs sm:text-sm font-medium text-[#57605A] hover:text-[#1A5E3B] px-2 sm:px-3 py-1.5 rounded-md transition-colors whitespace-nowrap"
             >
-              Citizen Sign In
+              <span className="hidden sm:inline">Citizen </span>Sign In
             </Link>
             <Link href="/login/admin">
               <Button
                 size="sm"
-                className="bg-[#1A5E3B] hover:bg-[#14492D] text-white font-medium"
+                className="bg-[#1A5E3B] hover:bg-[#14492D] text-white font-medium text-xs sm:text-sm px-2.5 sm:px-3 whitespace-nowrap"
               >
-                Admin Portal
+                Admin<span className="hidden sm:inline"> Portal</span>
               </Button>
             </Link>
           </nav>
@@ -37,10 +37,10 @@ export default function HomePage() {
       </header>
 
       <main className="flex-1 flex items-center">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 md:py-20 w-full">
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            <div className="lg:col-span-7 space-y-6 animate-enter">
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-medium text-[#141A16] tracking-[-0.025em] leading-[1.08] text-balance">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 md:py-20 w-full">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-14 items-center">
+            <div className="lg:col-span-7 space-y-5 sm:space-y-6 animate-enter">
+              <h1 className="font-display text-[2rem] sm:text-5xl lg:text-[3.5rem] font-medium text-[#141A16] tracking-[-0.025em] leading-[1.1] text-balance">
                 Neighborhood waste reporting, tracked from{" "}
                 <TypingPhrase text="street photo" />{" "}
                 to cleared site.
@@ -50,17 +50,17 @@ export default function HomePage() {
                 Pin an overflowing bin or dumped waste on the map, attach a photo or video, and follow municipal crew verification through completion.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link href="/login/user">
-                  <Button className="h-11 px-6 bg-[#1A5E3B] hover:bg-[#14492D] text-white font-medium rounded-lg shadow-sm transition-all hover:-translate-y-0.5 active:translate-y-0">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
+                <Link href="/login/user" className="w-full sm:w-auto">
+                  <Button className="w-full sm:w-auto h-11 px-6 bg-[#1A5E3B] hover:bg-[#14492D] text-white font-medium rounded-lg shadow-sm transition-all hover:-translate-y-0.5 active:translate-y-0">
                     Login as Citizen
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>
                 </Link>
-                <Link href="/login/admin">
+                <Link href="/login/admin" className="w-full sm:w-auto">
                   <Button
                     variant="outline"
-                    className="h-11 px-6 border-[#93C5FD] bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1E3A8A] font-medium rounded-lg transition-all hover:-translate-y-0.5 active:translate-y-0"
+                    className="w-full sm:w-auto h-11 px-6 border-[#93C5FD] bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1E3A8A] font-medium rounded-lg transition-all hover:-translate-y-0.5 active:translate-y-0"
                   >
                     Login as Admin
                   </Button>

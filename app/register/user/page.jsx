@@ -67,14 +67,14 @@ export default function SignUpPage() {
 
       <div className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
-          <Card className="bg-white border-[#E2DDD3] shadow-[0_4px_20px_rgba(20,26,22,0.06)] rounded-xl overflow-hidden">
-            <CardHeader className="bg-[#1A5E3B] text-white pb-5 pt-6">
+          <Card className="bg-white border-[#E2DDD3] shadow-[0_4px_20px_rgba(20,26,22,0.06)] rounded-xl overflow-hidden py-0 gap-0">
+            <CardHeader className="bg-[#1A5E3B] text-white px-6 py-5">
               <CardTitle className="font-display text-2xl font-medium text-white tracking-tight">Citizen Sign Up</CardTitle>
               <CardDescription className="text-white/85 text-sm">
                 Create an account to report civic issues in your neighborhood.
               </CardDescription>
             </CardHeader>
-            <CardContent className="pt-6">
+            <CardContent className="p-6">
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1.5">
                   <Label htmlFor="name" className="text-[#141A16] text-sm font-medium">Full Name</Label>

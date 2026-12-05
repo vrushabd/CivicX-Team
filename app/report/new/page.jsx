@@ -373,51 +373,51 @@ export default function NewReport() {
   return (
     <div className="min-h-screen bg-[#F2F7F4] bg-[radial-gradient(circle_at_top_left,_#DCFCE7_0%,_transparent_40%)] text-[#141A16]">
       <header className="sticky top-0 z-50 border-t-2 border-t-[#1A5E3B] border-b border-[#D5E3DA] bg-white/90 backdrop-blur-sm">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/dashboard/user" className="flex items-center gap-2.5 shrink-0">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <Link href="/dashboard/user" className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <div className="w-9 h-9 bg-[#1A5E3B] rounded-lg flex items-center justify-center text-white shadow-sm">
               <Leaf className="w-[18px] h-[18px]" />
             </div>
             <span className="text-base font-medium tracking-tight text-[#141A16]">PickUpNow</span>
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <ThemeToggle />
             <Link
               href="/dashboard/user"
-              className="inline-flex items-center text-sm font-medium text-[#57605A] hover:text-[#1A5E3B] transition-colors group"
+              className="inline-flex items-center text-xs sm:text-sm font-medium text-[#57605A] hover:text-[#1A5E3B] transition-colors group whitespace-nowrap"
             >
-              <ArrowLeft className="w-4 h-4 mr-1.5 group-hover:-translate-x-0.5 transition-transform" />
-              Back to Dashboard
+              <ArrowLeft className="w-4 h-4 mr-1 group-hover:-translate-x-0.5 transition-transform" />
+              <span className="hidden sm:inline">Back to </span>Dashboard
             </Link>
           </div>
         </div>
       </header>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+      <div className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
         <Card className="bg-white border-[#D5E3DA] shadow-[0_6px_24px_rgba(20,26,22,0.07)] rounded-xl overflow-hidden py-0 gap-0">
-          <CardHeader className="bg-[#1A5E3B] text-white px-6 py-5">
+          <CardHeader className="bg-[#1A5E3B] text-white px-4 sm:px-6 py-4 sm:py-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-[#FEF3C7] text-[#B45309] rounded-lg flex items-center justify-center shadow-sm shrink-0">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 bg-[#FEF3C7] text-[#B45309] rounded-lg flex items-center justify-center shadow-sm shrink-0">
                   <AlertTriangle className="w-5 h-5" />
                 </div>
                 <div>
-                  <CardTitle className="font-display text-2xl font-medium text-white tracking-tight">
+                  <CardTitle className="font-display text-xl sm:text-2xl font-medium text-white tracking-tight">
                     Report a Civic Issue
                   </CardTitle>
-                  <CardDescription className="text-white/85 text-sm mt-0.5">
+                  <CardDescription className="text-white/85 text-xs sm:text-sm mt-0.5">
                     Upload a photo for AI auto-fill, pin the spot on the map, and submit in seconds.
                   </CardDescription>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-white/15 text-white px-3 py-1 rounded-full">
+              <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-medium bg-white/15 text-white px-2.5 sm:px-3 py-1 rounded-full">
                 <Sparkles className="w-3.5 h-3.5 text-[#FDE68A]" />
                 Gemini AI Enabled
               </span>
             </div>
           </CardHeader>
 
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             {draftRestored && (
               <div className="mb-5 p-3 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-between gap-2 text-xs text-[#1E40AF]">
                 <span>Saved draft restored automatically.</span>
