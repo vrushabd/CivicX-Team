@@ -31,6 +31,8 @@ import {
   Video,
   Sparkles,
   ThumbsUp,
+  Leaf,
+  Navigation,
 } from "lucide-react";
 
 const ReportMap = nextDynamic(() => import("@/components/map/ReportMap"), {
@@ -369,29 +371,49 @@ export default function NewReport() {
 
   return (
     <div className="min-h-screen bg-[#F2F7F4] bg-[radial-gradient(circle_at_top_left,_#DCFCE7_0%,_transparent_40%)] text-[#141A16]">
-      <div className="max-w-2xl mx-auto px-4 py-8">
-        <Link
-          href="/dashboard/user"
-          className="inline-flex items-center mb-6 text-sm font-medium text-[#57605A] hover:text-[#141A16] transition-colors group"
-        >
-          <ArrowLeft className="w-4 h-4 mr-1.5 group-hover:-translate-x-0.5 transition-transform" />
-          Back to Dashboard
-        </Link>
-
-        <Card className="bg-white border-[#E2DDD3] shadow-[0_4px_20px_rgba(20,26,22,0.06)] rounded-xl overflow-hidden">
-          <CardHeader className="bg-[#1A5E3B] text-white pb-5 pt-6">
-            <div className="flex items-center gap-3 mb-1">
-              <div className="w-9 h-9 bg-[#FEF3C7] text-[#B45309] rounded-lg flex items-center justify-center shadow-sm">
-                <AlertTriangle className="w-5 h-5" />
-              </div>
-              <CardTitle className="font-display text-2xl font-medium text-white tracking-tight">Report Issue</CardTitle>
+      <header className="sticky top-0 z-50 border-t-2 border-t-[#1A5E3B] border-b border-[#D5E3DA] bg-white/90 backdrop-blur-sm">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <Link href="/dashboard/user" className="flex items-center gap-2.5 shrink-0">
+            <div className="w-9 h-9 bg-[#1A5E3B] rounded-lg flex items-center justify-center text-white shadow-sm">
+              <Leaf className="w-[18px] h-[18px]" />
             </div>
-            <CardDescription className="text-white/85 text-sm">
-              Submit a new garbage collection report to help keep your community clean.
-            </CardDescription>
+            <span className="text-base font-medium tracking-tight text-[#141A16]">PickUpNow</span>
+          </Link>
+          <Link
+            href="/dashboard/user"
+            className="inline-flex items-center text-sm font-medium text-[#57605A] hover:text-[#1A5E3B] transition-colors group"
+          >
+            <ArrowLeft className="w-4 h-4 mr-1.5 group-hover:-translate-x-0.5 transition-transform" />
+            Back to Dashboard
+          </Link>
+        </div>
+      </header>
+
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+        <Card className="bg-white border-[#D5E3DA] shadow-[0_6px_24px_rgba(20,26,22,0.07)] rounded-xl overflow-hidden py-0 gap-0">
+          <CardHeader className="bg-[#1A5E3B] text-white px-6 py-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-[#FEF3C7] text-[#B45309] rounded-lg flex items-center justify-center shadow-sm shrink-0">
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <div>
+                  <CardTitle className="font-display text-2xl font-medium text-white tracking-tight">
+                    Report a Civic Issue
+                  </CardTitle>
+                  <CardDescription className="text-white/85 text-sm mt-0.5">
+                    Upload a photo for AI auto-fill, pin the spot on the map, and submit in seconds.
+                  </CardDescription>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-white/15 text-white px-3 py-1 rounded-full">
+                <Sparkles className="w-3.5 h-3.5 text-[#FDE68A]" />
+                Gemini AI Enabled
+              </span>
+            </div>
           </CardHeader>
 
-          <CardContent className="pt-6">
+          <CardContent className="p-6">
             {draftRestored && (
               <div className="mb-5 p-3 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-between gap-2 text-xs text-[#1E40AF]">
                 <span>Saved draft restored automatically.</span>
@@ -408,23 +430,130 @@ export default function NewReport() {
                 </button>
               </div>
             )}
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {/* TITLE */}
-              <div className="space-y-1.5">
-                <Label className="text-[#141A16] text-sm font-medium">Issue Title <span className="text-[#B91C1C]">*</span></Label>
-                <Input
-                  value={formData.title}
-                  onChange={(e) =>
-                    setFormData((p) => ({ ...p, title: e.target.value }))
-                  }
-                  placeholder="e.g., Overflowing dumpster on Main St"
-                  className="bg-white border-[#D8D2C5] text-[#141A16] placeholder:text-[#8A928C] focus-visible:border-[#1A5E3B] focus-visible:ring-[#1A5E3B]/20 h-11"
-                  required
-                />
-              </div>
 
-              {/* CATEGORY & SEVERITY */}
-              <div className="grid sm:grid-cols-2 gap-4">
+            <form onSubmit={handleSubmit} className="grid lg:grid-cols-12 gap-6 lg:gap-8">
+              {/* LEFT COLUMN: Evidence + Details */}
+              <div className="lg:col-span-6 space-y-5">
+                {/* EVIDENCE SECTION (Photo-first for AI auto-fill) */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-[#141A16] text-sm font-medium">1. Photo or Video Evidence</Label>
+                    <span className="text-[11px] font-medium text-[#1A5E3B] bg-[#ECFDF5] px-2 py-0.5 rounded-full border border-[#A7F3D0]">
+                      Auto-fills details
+                    </span>
+                  </div>
+                  <div className="border-2 border-dashed border-[#1A5E3B]/30 bg-[#F3F8F5] rounded-xl p-6 text-center hover:border-[#1A5E3B]/60 hover:bg-[#ECF5EF] transition-colors group">
+                    {videoPreview ? (
+                      <div className="relative inline-block w-full">
+                        <video
+                          src={videoPreview}
+                          controls
+                          className="w-full h-auto max-h-64 object-contain rounded-lg border border-[#E2DDD3] bg-black"
+                        />
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => { setVideoPreview(null); setPreselectedVideoUrl(null); setFormData(p => ({ ...p, videoFile: null })) }}
+                          className="absolute top-2 right-2 rounded-full h-8 w-8 p-0"
+                        >
+                          ×
+                        </Button>
+                      </div>
+                    ) : imagePreview ? (
+                      <div className="relative inline-block w-full">
+                        <img
+                          src={imagePreview}
+                          className="w-full h-auto max-h-64 object-cover rounded-lg border border-[#E2DDD3]"
+                          alt="Preview"
+                        />
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => { setImagePreview(null); setPreselectedImageUrl(null); setImageValidation(null); setFormData(p => ({ ...p, imageFile: null })) }}
+                          className="absolute top-2 right-2 rounded-full h-8 w-8 p-0"
+                        >
+                          ×
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="py-4 flex flex-col items-center justify-center gap-2.5 text-[#57605A] cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+                        <div className="flex gap-3">
+                          <div className="w-11 h-11 bg-[#E5EFE8] text-[#1A5E3B] rounded-full flex items-center justify-center border border-[#C6DFCF] group-hover:scale-105 transition-transform">
+                            <Camera className="w-5 h-5" />
+                          </div>
+                          <div className="w-11 h-11 bg-[#FEF3C7] text-[#B45309] rounded-full flex items-center justify-center border border-[#FDE68A] group-hover:scale-105 transition-transform">
+                            <Video className="w-5 h-5" />
+                          </div>
+                        </div>
+                        <p className="text-sm font-medium text-[#141A16]">Click to upload photo or video</p>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={(e) => { e.stopPropagation(); e.preventDefault(); fileInputRef.current?.click(); }}
+                          className="mt-1 bg-white border-[#1A5E3B]/30 text-[#1A5E3B] hover:bg-[#1A5E3B] hover:text-white transition-colors"
+                        >
+                          <Upload className="w-3.5 h-3.5 mr-1.5" />
+                          Select File
+                        </Button>
+                      </div>
+                    )}
+
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*,video/*"
+                      onChange={handleMediaUpload}
+                      className="hidden"
+                    />
+                  </div>
+
+                  {isValidatingImage && (
+                    <div className="mt-2 p-3 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center gap-2.5 text-xs font-medium text-[#1E40AF]">
+                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                      Analyzing photo with Gemini AI to detect category &amp; urgency...
+                    </div>
+                  )}
+
+                  {imageValidation && !isValidatingImage && (
+                    <div className={`mt-2 p-3.5 rounded-xl border text-xs space-y-1 ${
+                      imageValidation.isValid
+                        ? "bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]"
+                        : "bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]"
+                    }`}>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold flex items-center gap-1.5">
+                          <Sparkles className="w-3.5 h-3.5" />
+                          {imageValidation.isValid
+                            ? `AI Detected: ${imageValidation.issueType} (${imageValidation.severity || "medium"} urgency)`
+                            : "AI Check: Civic issue not clearly visible"}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-white/80 font-semibold tabular-nums">
+                          {imageValidation.confidence}% confidence
+                        </span>
+                      </div>
+                      <p className="opacity-90 leading-relaxed">{imageValidation.message}</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* TITLE */}
+                <div className="space-y-1.5">
+                  <Label className="text-[#141A16] text-sm font-medium">2. Issue Title <span className="text-[#B91C1C]">*</span></Label>
+                  <Input
+                    value={formData.title}
+                    onChange={(e) =>
+                      setFormData((p) => ({ ...p, title: e.target.value }))
+                    }
+                    placeholder="e.g., Overflowing dumpster on Main St"
+                    className="bg-white border-[#D8D2C5] text-[#141A16] placeholder:text-[#8A928C] focus-visible:border-[#1A5E3B] focus-visible:ring-[#1A5E3B]/20 h-11"
+                    required
+                  />
+                </div>
+
+                {/* CATEGORY */}
                 <div className="space-y-1.5">
                   <Label className="text-[#141A16] text-sm font-medium">Issue Category</Label>
                   <div className="flex flex-wrap gap-1.5">
@@ -439,7 +568,7 @@ export default function NewReport() {
                         key={cat.id}
                         type="button"
                         onClick={() => setFormData((p) => ({ ...p, type: cat.id }))}
-                        className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                           formData.type === cat.id
                             ? "bg-[#1A5E3B] text-white border-[#1A5E3B]"
                             : "bg-[#FAF9F6] text-[#57605A] border-[#D8D2C5] hover:bg-[#EDE9E0]"
@@ -451,263 +580,165 @@ export default function NewReport() {
                   </div>
                 </div>
 
+                {/* SEVERITY */}
                 <div className="space-y-1.5">
                   <Label className="text-[#141A16] text-sm font-medium">Urgency / Severity</Label>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="grid grid-cols-3 gap-2">
                     {[
-                      { id: "low", label: "Low", active: "bg-[#1A5E3B] text-white border-[#1A5E3B]" },
-                      { id: "medium", label: "Medium", active: "bg-[#D97706] text-white border-[#D97706]" },
-                      { id: "urgent", label: "Urgent", active: "bg-[#DC2626] text-white border-[#DC2626]" },
+                      { id: "low", label: "Low", dot: "bg-[#1A5E3B]", active: "bg-[#ECFDF5] text-[#065F46] border-[#1A5E3B]" },
+                      { id: "medium", label: "Medium", dot: "bg-[#D97706]", active: "bg-[#FFFBEB] text-[#92400E] border-[#D97706]" },
+                      { id: "urgent", label: "Urgent", dot: "bg-[#DC2626]", active: "bg-[#FEF2F2] text-[#991B1B] border-[#DC2626]" },
                     ].map((sev) => (
                       <button
                         key={sev.id}
                         type="button"
                         onClick={() => setFormData((p) => ({ ...p, severity: sev.id }))}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                        className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-colors flex items-center justify-center gap-1.5 ${
                           formData.severity === sev.id
                             ? sev.active
                             : "bg-[#FAF9F6] text-[#57605A] border-[#D8D2C5] hover:bg-[#EDE9E0]"
                         }`}
                       >
+                        <span className={`w-2 h-2 rounded-full ${sev.dot}`} />
                         {sev.label}
                       </button>
                     ))}
                   </div>
                 </div>
+
+                {/* DESCRIPTION */}
+                <div className="space-y-1.5">
+                  <Label className="text-[#141A16] text-sm font-medium">Description (Optional)</Label>
+                  <Textarea
+                    value={formData.description}
+                    onChange={(e) => setFormData((p) => ({ ...p, description: e.target.value }))}
+                    placeholder="Add helpful details (auto-filled when Gemini analyzes your photo)..."
+                    rows={3}
+                    className="bg-white border-[#D8D2C5] text-[#141A16] placeholder:text-[#8A928C] focus-visible:border-[#1A5E3B]"
+                  />
+                </div>
               </div>
 
-              {/* DESCRIPTION */}
-              <div className="space-y-1.5">
-                <Label className="text-[#141A16] text-sm font-medium">Description (Optional)</Label>
-                <Textarea
-                  value={formData.description}
-                  onChange={(e) => setFormData((p) => ({ ...p, description: e.target.value }))}
-                  placeholder="Add helpful details (auto-filled when Gemini analyzes your photo)..."
-                  rows={2}
-                  className="bg-white border-[#D8D2C5] text-[#141A16] placeholder:text-[#8A928C] focus-visible:border-[#1A5E3B]"
-                />
-              </div>
+              {/* RIGHT COLUMN: Location + Map + Submit */}
+              <div className="lg:col-span-6 flex flex-col justify-between space-y-5">
+                <div className="space-y-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-[#141A16] text-sm font-medium">3. Location <span className="text-[#B91C1C]">*</span></Label>
+                    <div className="flex gap-2">
+                      <div className="flex-1">
+                        <LocationAutocomplete
+                          value={formData.location}
+                          coords={formData.coords}
+                          onChange={(val) =>
+                            setFormData((p) => ({
+                              ...p,
+                              location: val,
+                            }))
+                          }
+                          onSelect={({ location, lat, lng }) => {
+                            setFormData(p => ({
+                              ...p,
+                              location,
+                              coords: { lat, lng }
+                            }))
+                          }}
+                          className="w-full"
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        onClick={getCurrentLocation}
+                        className="bg-[#1A5E3B] hover:bg-[#14492D] text-white h-10 px-3.5 gap-1.5 shrink-0"
+                        title="Use Current Location"
+                      >
+                        <Navigation className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline text-xs font-medium">Use GPS</span>
+                      </Button>
+                    </div>
 
-              {/* LOCATION */}
-              <div className="space-y-1.5">
-                <Label className="text-[#141A16] text-sm font-medium">Location <span className="text-[#B91C1C]">*</span></Label>
-                <div className="flex gap-2">
-                  <div className="flex-1">
-                    <LocationAutocomplete
-                      value={formData.location}
+                    {locationError && (
+                      <p className="text-[#B91C1C] text-sm flex items-center gap-1">
+                        <AlertTriangle className="w-3.5 h-3.5" /> {locationError}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* map container */}
+                  <div className="rounded-xl overflow-hidden border border-[#D5E3DA]">
+                    <ReportMap
                       coords={formData.coords}
-                      onChange={(val) =>
-                        setFormData((p) => ({
-                          ...p,
-                          location: val,
-                        }))
+                      locationText={formData.location}
+                      onLocationChange={(place, coords) =>
+                        setFormData((p) => ({ ...p, location: place, coords }))
                       }
-                      onSelect={({ location, lat, lng }) => {
-                        setFormData(p => ({
-                          ...p,
-                          location,
-                          coords: { lat, lng }
-                        }))
-                      }}
-                      className="w-full"
                     />
                   </div>
+
+                  {/* Nearby Duplicate Prevention Banner */}
+                  {nearbyMatches.length > 0 && (
+                    <div className="p-4 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-[#92400E] flex items-center gap-1.5">
+                          <AlertTriangle className="w-4 h-4 text-[#D97706]" />
+                          Similar open issue already reported nearby
+                        </span>
+                        <span className="text-[11px] text-[#92400E]/80">Confirm instead of duplicating</span>
+                      </div>
+                      <div className="space-y-2">
+                        {nearbyMatches.map((match) => {
+                          const conf = confirmedMap[match.id];
+                          const count = conf?.count ?? match.upvotes ?? 0;
+                          return (
+                            <div
+                              key={match.id}
+                              className="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#FDE68A] rounded-lg p-2.5 text-xs"
+                            >
+                              <div className="min-w-0 flex-1">
+                                <div className="font-semibold text-[#141A16] truncate">{match.title}</div>
+                                <div className="text-[#57605A] truncate">{match.location}</div>
+                              </div>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleConfirmExisting(match)}
+                                className="h-8 gap-1.5 bg-[#FEF3C7] border-[#FDE68A] text-[#92400E] hover:bg-[#FDE68A] shrink-0"
+                              >
+                                <ThumbsUp className="w-3.5 h-3.5" />
+                                Confirm ({count})
+                              </Button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="pt-2">
                   <Button
-                    type="button"
-                    onClick={getCurrentLocation}
-                    className="bg-[#1A5E3B] hover:bg-[#14492D] text-white h-10 px-3"
-                    title="Use Current Location"
+                    type="submit"
+                    className="w-full h-12 bg-[#1A5E3B] hover:bg-[#14492D] text-white text-base font-medium rounded-xl shadow-sm transition-all hover:-translate-y-0.5"
+                    disabled={isSubmitting}
                   >
-                    <MapPin className="w-4 h-4" />
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                        Submitting Report...
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle className="w-5 h-5 mr-2" />
+                        Submit Report
+                      </>
+                    )}
                   </Button>
                 </div>
-
-                {locationError && (
-                  <p className="text-[#B91C1C] text-sm flex items-center gap-1">
-                    <AlertTriangle className="w-3.5 h-3.5" /> {locationError}
-                  </p>
-                )}
-
-                {/* map container */}
-                <div className="rounded-lg overflow-hidden border border-[#E2DDD3] mt-2">
-                  <ReportMap
-                    coords={formData.coords}
-                    locationText={formData.location}
-                    onLocationChange={(place, coords) =>
-                      setFormData((p) => ({ ...p, location: place, coords }))
-                    }
-                  />
-                </div>
-
-                {/* Nearby Duplicate Prevention Banner */}
-                {nearbyMatches.length > 0 && (
-                  <div className="mt-3 p-4 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#92400E] flex items-center gap-1.5">
-                        <AlertTriangle className="w-4 h-4 text-[#D97706]" />
-                        Similar open issue already reported nearby
-                      </span>
-                      <span className="text-[11px] text-[#92400E]/80">Confirm instead of duplicating</span>
-                    </div>
-                    <div className="space-y-2">
-                      {nearbyMatches.map((match) => {
-                        const conf = confirmedMap[match.id];
-                        const count = conf?.count ?? match.upvotes ?? 0;
-                        return (
-                          <div
-                            key={match.id}
-                            className="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#FDE68A] rounded-lg p-2.5 text-xs"
-                          >
-                            <div className="min-w-0 flex-1">
-                              <div className="font-semibold text-[#141A16] truncate">{match.title}</div>
-                              <div className="text-[#57605A] truncate">{match.location}</div>
-                            </div>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleConfirmExisting(match)}
-                              className="h-8 gap-1.5 bg-[#FEF3C7] border-[#FDE68A] text-[#92400E] hover:bg-[#FDE68A] shrink-0"
-                            >
-                              <ThumbsUp className="w-3.5 h-3.5" />
-                              Confirm ({count})
-                            </Button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* EVIDENCE SECTION */}
-              <div className="space-y-1.5">
-                <Label className="text-[#141A16] text-sm font-medium">Evidence (Photo or Video)</Label>
-                <div className="border-2 border-dashed border-[#1A5E3B]/30 bg-[#F3F8F5] rounded-xl p-8 text-center hover:border-[#1A5E3B]/60 hover:bg-[#ECF5EF] transition-colors group">
-
-                  {/* Previews */}
-                  {videoPreview ? (
-                    <div className="relative inline-block">
-                      <video
-                        src={videoPreview}
-                        controls
-                        className="w-full h-auto max-h-[400px] object-contain rounded-lg border border-[#E2DDD3] bg-black"
-                      />
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => { setVideoPreview(null); setPreselectedVideoUrl(null); setFormData(p => ({ ...p, videoFile: null })) }}
-                        className="absolute top-2 right-2 rounded-full h-8 w-8 p-0"
-                      >
-                        ×
-                      </Button>
-                    </div>
-                  ) : imagePreview ? (
-                    <div className="relative inline-block">
-                      <img
-                        src={imagePreview}
-                        className="w-full h-auto max-h-[400px] object-contain rounded-lg border border-[#E2DDD3]"
-                        alt="Preview"
-                      />
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => { setImagePreview(null); setPreselectedImageUrl(null); setFormData(p => ({ ...p, imageFile: null })) }}
-                        className="absolute top-2 right-2 rounded-full h-8 w-8 p-0"
-                      >
-                        ×
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="py-6 flex flex-col items-center justify-center gap-3 text-[#57605A] cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-                      <div className="flex gap-3">
-                        <div className="w-12 h-12 bg-[#E5EFE8] text-[#1A5E3B] rounded-full flex items-center justify-center border border-[#C6DFCF] group-hover:scale-105 transition-transform">
-                          <Camera className="w-5 h-5" />
-                        </div>
-                        <div className="w-12 h-12 bg-[#FEF3C7] text-[#B45309] rounded-full flex items-center justify-center border border-[#FDE68A] group-hover:scale-105 transition-transform">
-                          <Video className="w-5 h-5" />
-                        </div>
-                      </div>
-                      <p className="text-sm font-medium text-[#141A16]">Click to upload photo or video</p>
-                    </div>
-                  )}
-
-                  {!videoPreview && !imagePreview && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={(e) => { e.preventDefault(); fileInputRef.current?.click(); }}
-                      className="mt-3 bg-white border-[#1A5E3B]/30 text-[#1A5E3B] hover:bg-[#1A5E3B] hover:text-white transition-colors"
-                    >
-                      <Upload className="w-4 h-4 mr-2" />
-                      Select File
-                    </Button>
-                  )}
-
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*,video/*"
-                    onChange={handleMediaUpload}
-                    className="hidden"
-                  />
-                </div>
-
-                {/* Gemini AI Validation Status Card */}
-                {isValidatingImage && (
-                  <div className="mt-2 p-3 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center gap-2.5 text-xs font-medium text-[#1E40AF]">
-                    <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                    Analyzing photo with Gemini AI to detect category &amp; urgency...
-                  </div>
-                )}
-
-                {imageValidation && !isValidatingImage && (
-                  <div className={`mt-2 p-3.5 rounded-xl border text-xs space-y-1.5 ${
-                    imageValidation.isValid
-                      ? "bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]"
-                      : "bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]"
-                  }`}>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5" />
-                        {imageValidation.isValid
-                          ? `AI Detected: ${imageValidation.issueType} (${imageValidation.severity || "medium"} urgency)`
-                          : "AI Check: Civic issue not clearly visible"}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-white/80 font-semibold tabular-nums">
-                        {imageValidation.confidence}% confidence
-                      </span>
-                    </div>
-                    <p className="opacity-90 leading-relaxed">{imageValidation.message}</p>
-                  </div>
-                )}
-              </div>
-
-              <div className="pt-2">
-                <Button
-                  type="submit"
-                  className="w-full h-11 bg-[#1A5E3B] hover:bg-[#14492D] text-white text-base font-medium rounded-lg transition-colors"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                      Submitting Report...
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle className="w-5 h-5 mr-2" />
-                      Submit Report
-                    </>
-                  )}
-                </Button>
               </div>
             </form>
           </CardContent>
         </Card>
-      </div >
-    </div >
+      </div>
+    </div>
   );
 }
