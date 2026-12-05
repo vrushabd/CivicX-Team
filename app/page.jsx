@@ -8,11 +8,11 @@ export default function HomePage() {
     <div className="min-h-screen bg-[#F2F7F4] bg-[radial-gradient(circle_at_top_left,_#DCFCE7_0%,_transparent_42%),radial-gradient(circle_at_bottom_right,_#DBEAFE_0%,_transparent_42%)] text-[#141A16] flex flex-col">
       <header className="border-b border-[#D5E3DA] bg-white/90 backdrop-blur-sm sticky top-0 z-50 border-t-2 border-t-[#1A5E3B]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-3 group shrink-0">
-            <div className="w-10 h-10 rounded-xl bg-[#1A5E3B] flex items-center justify-center text-white transition-transform duration-150 group-hover:scale-105 shadow-sm">
-              <Leaf className="w-5 h-5" />
+          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-[#1A5E3B] flex items-center justify-center text-white transition-transform duration-150 group-hover:scale-105 shadow-sm">
+              <Leaf className="w-[18px] h-[18px]" />
             </div>
-            <span className="text-lg font-medium tracking-tight text-[#141A16]">PickUpNow</span>
+            <span className="text-base font-medium tracking-tight text-[#141A16]">PickUpNow</span>
           </Link>
 
           <nav className="flex items-center gap-2 sm:gap-3">
