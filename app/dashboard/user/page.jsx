@@ -6,16 +6,43 @@ import Link from "next/link"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { Input } from "@/components/ui/input"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { NotificationSystem } from "@/components/notifications/notification-system"
 import { ComplaintModal } from "@/components/complaint-modal"
-import { Plus, MapPin, Clock, CheckCircle, AlertCircle, LogOut, Leaf } from "lucide-react"
+import { Plus, MapPin, Clock, CheckCircle, AlertCircle, LogOut, Leaf, Search, RefreshCw, Eye, ExternalLink, Copy, Check, Calendar } from "lucide-react"
 import { getUserReports } from "@/lib/data-service"
 
 export default function UserDashboard() {
   const [userEmail, setUserEmail] = useState("")
   const [reports, setReports] = useState([])
   const [isLoading, setIsLoading] = useState(true)
+  const [filterStatus, setFilterStatus] = useState("all")
+  const [searchQuery, setSearchQuery] = useState("")
+  const [selectedReport, setSelectedReport] = useState(null)
+  const [isDetailOpen, setIsDetailOpen] = useState(false)
+  const [copiedId, setCopiedId] = useState(null)
   const router = useRouter()
+
+  const loadUserReports = async (emailToLoad) => {
+    const targetEmail = emailToLoad || userEmail
+    if (!targetEmail) return
+    try {
+      setIsLoading(true)
+      const userReports = await getUserReports(targetEmail)
+      setReports(userReports)
+    } catch (error) {
+      console.error("Error loading user reports:", error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
   useEffect(() => {
     if (typeof window === "undefined") return
@@ -32,21 +59,7 @@ export default function UserDashboard() {
     }
 
     setUserEmail(email)
-
-    // Load user's reports from Firebase
-    const loadUserReports = async () => {
-      try {
-        setIsLoading(true)
-        const userReports = await getUserReports(email)
-        setReports(userReports)
-      } catch (error) {
-        console.error("Error loading user reports:", error)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    loadUserReports()
+    loadUserReports(email)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []) // Only run once on mount - router dependency causes infinite re-renders
 
@@ -83,6 +96,24 @@ export default function UserDashboard() {
         return <AlertCircle className="w-4 h-4" />
     }
   }
+
+  const handleCopyLocation = (id, text) => {
+    navigator.clipboard?.writeText(text)
+    setCopiedId(id)
+    setTimeout(() => setCopiedId(null), 1800)
+  }
+
+  const filteredReports = reports.filter((report) => {
+    const statusMatch = filterStatus === "all" || report.status === filterStatus
+    let textMatch = true
+    if (searchQuery.trim().length > 0) {
+      const q = searchQuery.toLowerCase()
+      textMatch =
+        (report.title && report.title.toLowerCase().includes(q)) ||
+        (report.location && report.location.toLowerCase().includes(q))
+    }
+    return statusMatch && textMatch
+  })
 
   return (
     <div className="min-h-screen bg-[#F2F7F4] text-[#141A16] overflow-x-hidden">
@@ -157,6 +188,56 @@ export default function UserDashboard() {
           </div>
         </div>
 
+        {/* Filter, Search & Refresh Bar */}
+        {reports.length > 0 && (
+          <div className="flex flex-col md:flex-row gap-3 md:items-center justify-between bg-white border border-[#E2DDD3] p-3.5 rounded-xl shadow-[0_1px_3px_rgba(20,26,22,0.04)]">
+            <div className="flex flex-wrap items-center gap-2">
+              {[
+                { key: "all", label: "All", count: reports.length, active: "bg-[#141A16] text-white border-[#141A16]", idle: "bg-[#FAF9F6] text-[#57605A] border-[#E2DDD3] hover:bg-[#EDE9E0]" },
+                { key: "pending", label: "Pending", count: reports.filter((r) => r.status === "pending").length, active: "bg-[#D97706] text-white border-[#D97706]", idle: "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A] hover:bg-[#FEF3C7]" },
+                { key: "approved", label: "Approved", count: reports.filter((r) => r.status === "approved").length, active: "bg-[#2563EB] text-white border-[#2563EB]", idle: "bg-[#EFF6FF] text-[#1E40AF] border-[#BFDBFE] hover:bg-[#DBEAFE]" },
+                { key: "completed", label: "Completed", count: reports.filter((r) => r.status === "completed").length, active: "bg-[#1A5E3B] text-white border-[#1A5E3B]", idle: "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0] hover:bg-[#D1FAE5]" },
+              ].map((pill) => (
+                <button
+                  key={pill.key}
+                  type="button"
+                  onClick={() => setFilterStatus(pill.key)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors flex items-center gap-1.5 ${
+                    filterStatus === pill.key ? pill.active : pill.idle
+                  }`}
+                >
+                  <span>{pill.label}</span>
+                  <span className="tabular-nums opacity-85">({pill.count})</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2 w-full md:w-auto">
+              <div className="relative flex-1 md:w-60">
+                <Search className="w-4 h-4 text-[#57605A] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search title or location..."
+                  className="pl-9 h-9 bg-[#FAF9F6] border-[#D8D2C5] text-[#141A16] placeholder:text-[#8A928C] text-sm"
+                />
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => loadUserReports()}
+                disabled={isLoading}
+                className="h-9 gap-1.5 bg-[#ECFDF5] border-[#A7F3D0] text-[#1A5E3B] hover:bg-[#D1FAE5] shrink-0"
+                title="Refresh reports"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
+                <span className="hidden sm:inline">Refresh</span>
+              </Button>
+            </div>
+          </div>
+        )}
+
         {reports.length === 0 ? (
           <Card className="text-center py-16 bg-white border-[#E2DDD3] border-dashed rounded-xl">
             <CardContent>
@@ -172,9 +253,27 @@ export default function UserDashboard() {
               </Link>
             </CardContent>
           </Card>
+        ) : filteredReports.length === 0 ? (
+          <Card className="text-center py-12 bg-white border-[#E2DDD3] rounded-xl">
+            <CardContent>
+              <p className="text-sm font-medium text-[#141A16]">No matching reports</p>
+              <p className="text-xs text-[#57605A] mt-1">Try clearing your search or status filter.</p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => { setFilterStatus("all"); setSearchQuery(""); }}
+                className="mt-4 border-[#D8D2C5] text-[#141A16]"
+              >
+                Reset Filters
+              </Button>
+            </CardContent>
+          </Card>
         ) : (
           <div className="grid gap-6 md:grid-cols-2">
-            {reports.map((report) => {
+            {filteredReports.map((report, index) => {
+              const stepIndex =
+                report.status === "completed" ? 3 :
+                report.status === "approved" || report.status === "assigned" || report.status === "in-progress" ? 2 : 1
               const topStripe =
                 report.status === "completed"
                   ? "border-t-4 border-t-[#1A5E3B]"
@@ -186,7 +285,8 @@ export default function UserDashboard() {
               return (
               <Card
                 key={report.id}
-                className={`overflow-hidden bg-white border-[#E2DDD3] ${topStripe} hover:border-[#1A5E3B]/40 shadow-[0_1px_4px_rgba(20,26,22,0.04)] hover:shadow-[0_6px_20px_rgba(20,26,22,0.07)] hover:-translate-y-0.5 transition-all duration-200 flex flex-col rounded-xl group`}
+                style={{ animationDelay: `${Math.min(index, 6) * 55}ms` }}
+                className={`animate-enter overflow-hidden bg-white border-[#E2DDD3] ${topStripe} hover:border-[#1A5E3B]/40 shadow-[0_1px_4px_rgba(20,26,22,0.04)] hover:shadow-[0_8px_24px_rgba(20,26,22,0.08)] hover:-translate-y-1 transition-all duration-200 flex flex-col rounded-xl group`}
               >
                 <CardHeader className="pb-4">
                   <div className="flex items-start justify-between gap-3 w-full min-w-0">
@@ -256,13 +356,35 @@ export default function UserDashboard() {
                       )}
                     </div>
                   )}
-                  <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#57605A] mt-auto pt-4 border-t border-[#E2DDD3]">
+                  {/* 3-Step Pipeline Tracker */}
+                  <div className="mb-4 grid grid-cols-3 gap-1.5 text-[11px] font-medium">
+                    <div className={`px-2 py-1 rounded-md text-center ${stepIndex >= 1 ? "bg-[#FEF3C7] text-[#92400E]" : "bg-[#FAF9F6] text-[#8A928C]"}`}>
+                      1. Submitted
+                    </div>
+                    <div className={`px-2 py-1 rounded-md text-center ${stepIndex >= 2 ? "bg-[#DBEAFE] text-[#1E40AF]" : "bg-[#FAF9F6] text-[#8A928C]"}`}>
+                      2. Approved
+                    </div>
+                    <div className={`px-2 py-1 rounded-md text-center ${stepIndex >= 3 ? "bg-[#D1FAE5] text-[#065F46]" : "bg-[#FAF9F6] text-[#8A928C]"}`}>
+                      3. Cleared
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs text-[#57605A] mt-auto pt-4 border-t border-[#E2DDD3]">
                     <span className="flex items-center gap-1.5 tabular-nums">
                       <Clock className="w-3.5 h-3.5" />
-                      Reported on {new Date(report.createdAt).toLocaleDateString()}
+                      {new Date(report.createdAt).toLocaleDateString()}
                     </span>
-                    <div className="flex items-center gap-2.5">
-                      <Badge variant="outline" className="capitalize border-[#D8D2C5] text-[#57605A] font-normal">{report.type} Issue</Badge>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => { setSelectedReport(report); setIsDetailOpen(true); }}
+                        className="h-8 gap-1.5 bg-[#FAF9F6] border-[#D8D2C5] text-[#141A16] hover:bg-[#EDE9E0]"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        Details
+                      </Button>
                       <ComplaintModal userEmail={userEmail} report={report} />
                     </div>
                   </div>
@@ -272,6 +394,109 @@ export default function UserDashboard() {
             })}
           </div>
         )}
+
+        {/* Report Details Modal */}
+        <Dialog open={isDetailOpen} onOpenChange={setIsDetailOpen}>
+          <DialogContent className="max-w-xl bg-white border-[#E2DDD3] text-[#141A16] max-h-[90vh] overflow-y-auto p-0">
+            <DialogHeader className="bg-[#1A5E3B] text-white px-6 py-5 rounded-t-lg">
+              <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
+                <DialogTitle className="font-display text-2xl font-medium text-white break-words">
+                  {selectedReport?.title}
+                </DialogTitle>
+                {selectedReport?.status && (
+                  <Badge className={`gap-1 border font-medium shrink-0 ${getStatusColor(selectedReport.status)}`}>
+                    {getStatusIcon(selectedReport.status)}
+                    {selectedReport.status.charAt(0).toUpperCase() + selectedReport.status.slice(1)}
+                  </Badge>
+                )}
+              </div>
+              <DialogDescription className="text-white/85 text-sm mt-1">
+                Report Status, Location &amp; Submitted Evidence
+              </DialogDescription>
+            </DialogHeader>
+            {selectedReport && (
+              <div className="p-6 space-y-4 text-sm">
+                <div className="p-3.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#065F46] flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5" /> Location
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyLocation(selectedReport.id, selectedReport.location || "")}
+                      className="text-xs text-[#1A5E3B] hover:underline flex items-center gap-1 font-medium"
+                    >
+                      {copiedId === selectedReport.id ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                      {copiedId === selectedReport.id ? "Copied" : "Copy"}
+                    </button>
+                  </div>
+                  <p className="text-[#141A16] break-words leading-snug">{selectedReport.location}</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#065F46]/80">
+                    <span className="flex items-center gap-1 tabular-nums">
+                      <Calendar className="w-3 h-3" />
+                      Submitted {new Date(selectedReport.createdAt).toLocaleString()}
+                    </span>
+                    {selectedReport.coords && (
+                      <a
+                        href={`https://www.google.com/maps?q=${selectedReport.coords.lat},${selectedReport.coords.lng}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-[#1A5E3B] hover:underline"
+                      >
+                        Open in Google Maps <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                {selectedReport.description && selectedReport.description !== "No description provided" && selectedReport.description.trim() !== "" && (
+                  <div className="p-3.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A]">
+                    <h4 className="font-semibold text-xs text-[#92400E] mb-1">Description</h4>
+                    <p className="text-[#141A16] leading-relaxed break-words">{selectedReport.description}</p>
+                  </div>
+                )}
+
+                {selectedReport.image && (
+                  <div>
+                    <h4 className="font-semibold mb-2 text-[#141A16]">Evidence Photo</h4>
+                    <img
+                      src={selectedReport.image || "/placeholder.svg"}
+                      alt="Report evidence"
+                      className="w-full max-h-80 object-cover rounded-xl border border-[#E2DDD3]"
+                    />
+                  </div>
+                )}
+
+                {selectedReport.video && (
+                  <div>
+                    <h4 className="font-semibold mb-2 text-[#141A16]">Evidence Video</h4>
+                    <video
+                      src={selectedReport.video}
+                      controls
+                      className="w-full max-h-80 object-contain rounded-xl border border-[#E2DDD3] bg-black"
+                    />
+                  </div>
+                )}
+
+                {selectedReport.status === "completed" && selectedReport.completionImage && (
+                  <div className="p-4 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-2">
+                    <h4 className="font-semibold text-[#065F46] flex items-center gap-1.5">
+                      <CheckCircle className="w-4 h-4" /> Completion Verified
+                    </h4>
+                    <img
+                      src={selectedReport.completionImage}
+                      alt="Completion proof"
+                      className="w-full max-h-72 object-cover rounded-lg border border-[#A7F3D0]"
+                    />
+                    {selectedReport.completionNotes && (
+                      <p className="text-[#141A16] text-xs pt-1">{selectedReport.completionNotes}</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </main>
     </div>
   )

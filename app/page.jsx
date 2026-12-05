@@ -37,7 +37,7 @@ export default function HomePage() {
       <main className="flex-1 flex items-center">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 md:py-20 w-full">
           <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            <div className="lg:col-span-7 space-y-6">
+            <div className="lg:col-span-7 space-y-6 animate-enter">
               <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-medium text-[#141A16] tracking-[-0.025em] leading-[1.08] text-balance">
                 Neighborhood waste reporting, tracked from{" "}
                 <TypingPhrase text="street photo" />{" "}
@@ -96,7 +96,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 animate-enter" style={{ animationDelay: "90ms" }}>
               <div className="bg-white border border-[#D5E3DA] rounded-xl shadow-[0_6px_24px_rgba(20,26,22,0.08)] overflow-hidden">
                 <div className="px-6 py-4 bg-[#1A5E3B] text-white flex items-center justify-between">
                   <span className="text-sm font-semibold">Select Portal</span>
