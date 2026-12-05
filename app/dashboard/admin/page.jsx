@@ -20,8 +20,8 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog"
-import { AlertCircle, CheckCircle, Clock, MapPin, Eye, LogOut, BarChart3, Filter, Leaf, Camera, Upload, Trash2, Map as MapIcon, Search, Plus, Download, ExternalLink, Copy, Check, Mail, Calendar } from "lucide-react"
-import { uploadImage, updateReport, getReports, createNotification, deleteReport, getLocationReferences, addLocationReference } from "@/lib/data-service"
+import { AlertCircle, CheckCircle, Clock, MapPin, Eye, LogOut, BarChart3, Filter, Leaf, Camera, Upload, Trash2, Map as MapIcon, Search, Plus, Download, ExternalLink, Copy, Check, Mail, Calendar, ThumbsUp, ArrowUpDown } from "lucide-react"
+import { uploadImage, updateReport, getReports, createNotification, deleteReport, getLocationReferences, addLocationReference, getReportConfirmations } from "@/lib/data-service"
 import LocationAutocomplete from "@/components/map/LocationAutocomplete"
 import nextDynamic from "next/dynamic"
 // import { getImageForLocation, LOCATION_IMAGES } from "@/lib/location-images" // Replaced by dynamic DB fetch
@@ -37,6 +37,8 @@ export default function AdminDashboard() {
   const [selectedReport, setSelectedReport] = useState(null)
   const [filterStatus, setFilterStatus] = useState("all")
   const [searchQuery, setSearchQuery] = useState("")
+  const [sortBy, setSortBy] = useState("newest")
+  const [confirmations, setConfirmations] = useState({})
   const [copiedId, setCopiedId] = useState(null)
   const [completionImage, setCompletionImage] = useState(null)
   const [completionImagePreview, setCompletionImagePreview] = useState(null)
@@ -99,6 +101,7 @@ export default function AdminDashboard() {
 
     loadReports()
     loadLocationRefs()
+    setConfirmations(getReportConfirmations())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []) // Only run once on mount - router dependency causes infinite re-renders
 
@@ -319,6 +322,13 @@ export default function AdminDashboard() {
     }
 
     return statusMatch && locationMatch && textMatch
+  }).sort((a, b) => {
+    if (sortBy === "confirmations") {
+      const aCount = confirmations[a.id]?.count ?? a.upvotes ?? 0
+      const bCount = confirmations[b.id]?.count ?? b.upvotes ?? 0
+      return bCount - aCount
+    }
+    return new Date(b.createdAt) - new Date(a.createdAt)
   })
 
   const stats = {
@@ -605,6 +615,17 @@ export default function AdminDashboard() {
                   type="button"
                   variant="outline"
                   size="sm"
+                  onClick={() => setSortBy((s) => (s === "newest" ? "confirmations" : "newest"))}
+                  className="h-9 gap-1.5 bg-[#FFFBEB] border-[#FDE68A] text-[#92400E] hover:bg-[#FEF3C7] shrink-0"
+                  title="Toggle sort order"
+                >
+                  <ArrowUpDown className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">{sortBy === "confirmations" ? "Most Confirmed" : "Newest"}</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={handleExportCsv}
                   className="h-9 gap-1.5 bg-[#EFF6FF] border-[#BFDBFE] text-[#1E40AF] hover:bg-[#DBEAFE] shrink-0"
                 >
@@ -641,10 +662,18 @@ export default function AdminDashboard() {
                           <span className="break-all">by {report.userEmail}</span>
                         </CardDescription>
                       </div>
-                      <Badge className={`gap-1 border font-medium shrink-0 ${getStatusColor(report.status)}`}>
-                        {getStatusIcon(report.status)}
-                        {report.status.charAt(0).toUpperCase() + report.status.slice(1)}
-                      </Badge>
+                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                        {(confirmations[report.id]?.count ?? report.upvotes ?? 0) > 0 && (
+                          <Badge className="gap-1 border bg-[#FFFBEB] text-[#92400E] border-[#FDE68A] font-medium">
+                            <ThumbsUp className="w-3 h-3" />
+                            {confirmations[report.id]?.count ?? report.upvotes}
+                          </Badge>
+                        )}
+                        <Badge className={`gap-1 border font-medium ${getStatusColor(report.status)}`}>
+                          {getStatusIcon(report.status)}
+                          {report.status.charAt(0).toUpperCase() + report.status.slice(1)}
+                        </Badge>
+                      </div>
                     </div>
                   </CardHeader>
                   <CardContent>

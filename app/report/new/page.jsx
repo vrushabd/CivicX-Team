@@ -7,7 +7,7 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import nextDynamic from "next/dynamic";
-import { createReport, uploadImage, createNotification } from "@/lib/data-service";
+import { createReport, uploadImage, createNotification, getReports, confirmReport, getReportConfirmations } from "@/lib/data-service";
 
 import {
   Card,
@@ -29,6 +29,8 @@ import {
   Loader2,
   ArrowLeft,
   Video,
+  Sparkles,
+  ThumbsUp,
 } from "lucide-react";
 
 const ReportMap = nextDynamic(() => import("@/components/map/ReportMap"), {
@@ -39,15 +41,18 @@ import LocationAutocomplete from "@/components/map/LocationAutocomplete";
 export default function NewReport() {
   const [formData, setFormData] = useState({
     title: "",
-    title: "",
-    description: " ",
+    description: "",
+    type: "garbage",
+    severity: "medium",
     location: "",
-    location: "",
-    coords: null,
     coords: null,
     imageFile: null,
     videoFile: null,
   });
+
+  const [existingReports, setExistingReports] = useState([]);
+  const [nearbyMatches, setNearbyMatches] = useState([]);
+  const [confirmedMap, setConfirmedMap] = useState({});
 
   const [preselectedImageUrl, setPreselectedImageUrl] = useState(null);
   const [preselectedVideoUrl, setPreselectedVideoUrl] = useState(null);
@@ -66,9 +71,78 @@ export default function NewReport() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const role = localStorage.getItem("userRole");
-    if (role !== "user") router.push("/");
+    if (role !== "user") {
+      router.push("/");
+      return;
+    }
 
+    setConfirmedMap(getReportConfirmations());
+    getReports()
+      .then((all) => setExistingReports(all || []))
+      .catch(() => {});
   }, [router]);
+
+  // Check for nearby open reports to prevent duplicates
+  useEffect(() => {
+    if (!existingReports.length) return;
+    const openReports = existingReports.filter(
+      (r) => r.status !== "completed" && r.status !== "rejected"
+    );
+
+    const matches = openReports.filter((r) => {
+      if (formData.coords && r.coords?.lat != null && r.coords?.lng != null) {
+        const dLat = Math.abs(r.coords.lat - formData.coords.lat);
+        const dLng = Math.abs(r.coords.lng - formData.coords.lng);
+        if (dLat < 0.01 && dLng < 0.01) return true;
+      }
+      if (formData.location && formData.location.trim().length >= 4 && r.location) {
+        const firstToken = formData.location.split(",")[0].trim().toLowerCase();
+        if (firstToken.length >= 4 && r.location.toLowerCase().includes(firstToken)) {
+          return true;
+        }
+      }
+      return false;
+    });
+
+    setNearbyMatches(matches.slice(0, 2));
+  }, [formData.coords, formData.location, existingReports]);
+
+  const validateImageWithAI = async (dataUrl) => {
+    setIsValidatingImage(true);
+    setImageValidation(null);
+    try {
+      const res = await fetch("/api/validate-image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imageData: dataUrl }),
+      });
+      const result = await res.json();
+      setImageValidation(result);
+
+      if (result.isValid) {
+        setFormData((prev) => ({
+          ...prev,
+          type: result.issueType && result.issueType !== "none" ? result.issueType : prev.type,
+          severity: result.severity || prev.severity,
+          title: prev.title.trim() ? prev.title : (result.suggestedTitle || prev.title),
+          description: prev.description.trim() ? prev.description : (result.message || prev.description),
+        }));
+      }
+    } catch (err) {
+      console.error("AI image validation error:", err);
+    } finally {
+      setIsValidatingImage(false);
+    }
+  };
+
+  const handleConfirmExisting = async (report) => {
+    const email = localStorage.getItem("userEmail") || "citizen@civicx.com";
+    const res = await confirmReport(report.id, email, report.upvotes || 0);
+    setConfirmedMap((prev) => ({
+      ...prev,
+      [report.id]: { count: res.count, users: res.confirmed ? [email] : [] },
+    }));
+  };
 
   const handleMediaUpload = (e) => {
     const file = e.target.files?.[0];
@@ -94,6 +168,7 @@ export default function NewReport() {
       const reader = new FileReader();
       reader.onload = (event) => {
         setImagePreview(event.target.result);
+        validateImageWithAI(event.target.result);
       };
       reader.readAsDataURL(file);
     }
@@ -197,14 +272,16 @@ export default function NewReport() {
       // Create the report with all data
       const reportData = {
         title: formData.title,
-        description: formData.description,
+        description: formData.description?.trim() || "No description provided",
         location: formData.location,
         coords: formData.coords,
         image: imageUrl, // Use the uploaded image URL
         video: videoUrl,
         userEmail,
         status: "pending",
-        type: "garbage", // Garbage-specific app
+        type: formData.type || "garbage",
+        severity: formData.severity || "medium",
+        aiValidation: imageValidation || null,
       };
 
       console.log("Creating report with data:", reportData);
@@ -273,6 +350,71 @@ export default function NewReport() {
                 />
               </div>
 
+              {/* CATEGORY & SEVERITY */}
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label className="text-[#141A16] text-sm font-medium">Issue Category</Label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { id: "garbage", label: "Garbage" },
+                      { id: "pothole", label: "Pothole" },
+                      { id: "streetlight", label: "Streetlight" },
+                      { id: "sidewalk", label: "Sidewalk" },
+                      { id: "other", label: "Other" },
+                    ].map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setFormData((p) => ({ ...p, type: cat.id }))}
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                          formData.type === cat.id
+                            ? "bg-[#1A5E3B] text-white border-[#1A5E3B]"
+                            : "bg-[#FAF9F6] text-[#57605A] border-[#D8D2C5] hover:bg-[#EDE9E0]"
+                        }`}
+                      >
+                        {cat.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-[#141A16] text-sm font-medium">Urgency / Severity</Label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { id: "low", label: "Low", active: "bg-[#1A5E3B] text-white border-[#1A5E3B]" },
+                      { id: "medium", label: "Medium", active: "bg-[#D97706] text-white border-[#D97706]" },
+                      { id: "urgent", label: "Urgent", active: "bg-[#DC2626] text-white border-[#DC2626]" },
+                    ].map((sev) => (
+                      <button
+                        key={sev.id}
+                        type="button"
+                        onClick={() => setFormData((p) => ({ ...p, severity: sev.id }))}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                          formData.severity === sev.id
+                            ? sev.active
+                            : "bg-[#FAF9F6] text-[#57605A] border-[#D8D2C5] hover:bg-[#EDE9E0]"
+                        }`}
+                      >
+                        {sev.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* DESCRIPTION */}
+              <div className="space-y-1.5">
+                <Label className="text-[#141A16] text-sm font-medium">Description (Optional)</Label>
+                <Textarea
+                  value={formData.description}
+                  onChange={(e) => setFormData((p) => ({ ...p, description: e.target.value }))}
+                  placeholder="Add helpful details (auto-filled when Gemini analyzes your photo)..."
+                  rows={2}
+                  className="bg-white border-[#D8D2C5] text-[#141A16] placeholder:text-[#8A928C] focus-visible:border-[#1A5E3B]"
+                />
+              </div>
+
               {/* LOCATION */}
               <div className="space-y-1.5">
                 <Label className="text-[#141A16] text-sm font-medium">Location <span className="text-[#B91C1C]">*</span></Label>
@@ -323,6 +465,46 @@ export default function NewReport() {
                     }
                   />
                 </div>
+
+                {/* Nearby Duplicate Prevention Banner */}
+                {nearbyMatches.length > 0 && (
+                  <div className="mt-3 p-4 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#92400E] flex items-center gap-1.5">
+                        <AlertTriangle className="w-4 h-4 text-[#D97706]" />
+                        Similar open issue already reported nearby
+                      </span>
+                      <span className="text-[11px] text-[#92400E]/80">Confirm instead of duplicating</span>
+                    </div>
+                    <div className="space-y-2">
+                      {nearbyMatches.map((match) => {
+                        const conf = confirmedMap[match.id];
+                        const count = conf?.count ?? match.upvotes ?? 0;
+                        return (
+                          <div
+                            key={match.id}
+                            className="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#FDE68A] rounded-lg p-2.5 text-xs"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="font-semibold text-[#141A16] truncate">{match.title}</div>
+                              <div className="text-[#57605A] truncate">{match.location}</div>
+                            </div>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleConfirmExisting(match)}
+                              className="h-8 gap-1.5 bg-[#FEF3C7] border-[#FDE68A] text-[#92400E] hover:bg-[#FDE68A] shrink-0"
+                            >
+                              <ThumbsUp className="w-3.5 h-3.5" />
+                              Confirm ({count})
+                            </Button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* EVIDENCE SECTION */}
@@ -399,6 +581,35 @@ export default function NewReport() {
                     className="hidden"
                   />
                 </div>
+
+                {/* Gemini AI Validation Status Card */}
+                {isValidatingImage && (
+                  <div className="mt-2 p-3 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center gap-2.5 text-xs font-medium text-[#1E40AF]">
+                    <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                    Analyzing photo with Gemini AI to detect category &amp; urgency...
+                  </div>
+                )}
+
+                {imageValidation && !isValidatingImage && (
+                  <div className={`mt-2 p-3.5 rounded-xl border text-xs space-y-1.5 ${
+                    imageValidation.isValid
+                      ? "bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]"
+                      : "bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]"
+                  }`}>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        {imageValidation.isValid
+                          ? `AI Detected: ${imageValidation.issueType} (${imageValidation.severity || "medium"} urgency)`
+                          : "AI Check: Civic issue not clearly visible"}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-white/80 font-semibold tabular-nums">
+                        {imageValidation.confidence}% confidence
+                      </span>
+                    </div>
+                    <p className="opacity-90 leading-relaxed">{imageValidation.message}</p>
+                  </div>
+                )}
               </div>
 
               <div className="pt-2">

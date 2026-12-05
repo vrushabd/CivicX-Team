@@ -10,6 +10,12 @@ const imageValidationSchema = z.object({
   issueType: z
     .enum(["pothole", "garbage", "streetlight", "sidewalk", "other", "none"])
     .describe("Type of civic issue detected"),
+  severity: z
+    .enum(["low", "medium", "urgent"])
+    .describe("Estimated urgency of the civic issue based on size, hazard, or obstruction"),
+  suggestedTitle: z
+    .string()
+    .describe("Short 3-6 word report title summarizing the visible issue"),
   description: z.string().describe("Brief description of what is visible in the image"),
   suggestions: z.array(z.string()).describe("Suggestions for better image if invalid"),
 })
@@ -24,7 +30,9 @@ function fallbackImageValidation(imageData) {
     return {
       isValid: true,
       confidence: 75,
-      issueType: "other",
+      issueType: "garbage",
+      severity: "medium",
+      suggestedTitle: "Reported Street Waste Issue",
       message: "Image appears to be valid. AI validation is currently unavailable, so manual review may be needed.",
       suggestions: ["Ensure the image clearly shows the civic issue", "Take the photo in good lighting conditions"],
     }
@@ -33,6 +41,8 @@ function fallbackImageValidation(imageData) {
       isValid: false,
       confidence: 0,
       issueType: "none",
+      severity: "low",
+      suggestedTitle: "",
       message: "Invalid image format or file too small.",
       suggestions: ["Upload a clear photo showing the civic issue", "Ensure the image is in JPG or PNG format"],
     }
@@ -100,6 +110,8 @@ Provide a confidence score and specific feedback. If the image doesn't show a cl
           isValid: object.isValid,
           confidence: object.confidence,
           issueType: object.issueType,
+          severity: object.severity,
+          suggestedTitle: object.suggestedTitle,
           message: object.description,
           suggestions: object.suggestions,
         })

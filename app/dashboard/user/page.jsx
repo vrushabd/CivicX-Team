@@ -3,10 +3,12 @@
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
+import nextDynamic from "next/dynamic"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   Dialog,
   DialogContent,
@@ -16,12 +18,19 @@ import {
 } from "@/components/ui/dialog"
 import { NotificationSystem } from "@/components/notifications/notification-system"
 import { ComplaintModal } from "@/components/complaint-modal"
-import { Plus, MapPin, Clock, CheckCircle, AlertCircle, LogOut, Leaf, Search, RefreshCw, Eye, ExternalLink, Copy, Check, Calendar } from "lucide-react"
-import { getUserReports } from "@/lib/data-service"
+import { Plus, MapPin, Clock, CheckCircle, AlertCircle, LogOut, Leaf, Search, RefreshCw, Eye, ExternalLink, Copy, Check, Calendar, ThumbsUp, Map as MapIcon } from "lucide-react"
+import { getUserReports, getReports, confirmReport, getReportConfirmations } from "@/lib/data-service"
+
+const CommunityMap = nextDynamic(() => import("@/components/map/AdminMap"), {
+  ssr: false,
+  loading: () => <div className="w-full h-full bg-[#EDE9E0] animate-pulse rounded-xl flex items-center justify-center text-[#57605A] text-sm">Loading Community Map...</div>,
+})
 
 export default function UserDashboard() {
   const [userEmail, setUserEmail] = useState("")
   const [reports, setReports] = useState([])
+  const [communityReports, setCommunityReports] = useState([])
+  const [confirmations, setConfirmations] = useState({})
   const [isLoading, setIsLoading] = useState(true)
   const [filterStatus, setFilterStatus] = useState("all")
   const [searchQuery, setSearchQuery] = useState("")
@@ -35,13 +44,26 @@ export default function UserDashboard() {
     if (!targetEmail) return
     try {
       setIsLoading(true)
-      const userReports = await getUserReports(targetEmail)
+      const [userReports, allReports] = await Promise.all([
+        getUserReports(targetEmail),
+        getReports(),
+      ])
       setReports(userReports)
+      setCommunityReports(allReports || [])
+      setConfirmations(getReportConfirmations())
     } catch (error) {
       console.error("Error loading user reports:", error)
     } finally {
       setIsLoading(false)
     }
+  }
+
+  const handleConfirmCommunityIssue = async (report) => {
+    const res = await confirmReport(report.id, userEmail, report.upvotes || 0)
+    setConfirmations(getReportConfirmations())
+    setCommunityReports((prev) =>
+      prev.map((r) => (r.id === report.id ? { ...r, upvotes: res.count } : r))
+    )
   }
 
   useEffect(() => {
@@ -188,6 +210,25 @@ export default function UserDashboard() {
           </div>
         </div>
 
+        {/* Tabs: My Reports vs Community Map */}
+        <Tabs defaultValue="my-reports" className="space-y-6">
+          <TabsList className="grid w-full max-w-md grid-cols-2 bg-[#E2ECE6] border border-[#C6DFCF] p-1 rounded-lg">
+            <TabsTrigger
+              value="my-reports"
+              className="rounded-md data-[state=active]:bg-white data-[state=active]:text-[#141A16] data-[state=active]:shadow-sm text-[#57605A] font-medium"
+            >
+              My Reports ({reports.length})
+            </TabsTrigger>
+            <TabsTrigger
+              value="community"
+              className="rounded-md data-[state=active]:bg-white data-[state=active]:text-[#1A5E3B] data-[state=active]:shadow-sm text-[#57605A] font-medium flex items-center gap-1.5"
+            >
+              <MapIcon className="w-3.5 h-3.5" />
+              Community Map ({communityReports.filter((r) => r.status !== "completed" && r.status !== "rejected").length})
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="my-reports" className="space-y-6">
         {/* Filter, Search & Refresh Bar */}
         {reports.length > 0 && (
           <div className="flex flex-col md:flex-row gap-3 md:items-center justify-between bg-white border border-[#E2DDD3] p-3.5 rounded-xl shadow-[0_1px_3px_rgba(20,26,22,0.04)]">
@@ -394,6 +435,79 @@ export default function UserDashboard() {
             })}
           </div>
         )}
+          </TabsContent>
+
+          <TabsContent value="community" className="space-y-6">
+            <div className="grid lg:grid-cols-3 gap-6">
+              <Card className="lg:col-span-2 bg-white border-[#E2DDD3] rounded-xl overflow-hidden h-[420px]">
+                <CardContent className="p-0 h-full">
+                  <CommunityMap
+                    reports={communityReports.filter((r) => r.status !== "rejected")}
+                    onMarkerClick={(report) => {
+                      setSelectedReport(report)
+                      setIsDetailOpen(true)
+                    }}
+                  />
+                </CardContent>
+              </Card>
+
+              <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+                <div className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl p-3.5">
+                  <h3 className="text-sm font-semibold text-[#065F46]">Nearby Open Issues</h3>
+                  <p className="text-xs text-[#166534] mt-0.5">
+                    Confirm existing issues in your area to boost priority instead of filing duplicates.
+                  </p>
+                </div>
+
+                {communityReports
+                  .filter((r) => r.status !== "completed" && r.status !== "rejected")
+                  .map((report) => {
+                    const conf = confirmations[report.id]
+                    const count = conf?.count ?? report.upvotes ?? 0
+                    const hasConfirmed = userEmail && conf?.users?.includes(userEmail)
+                    return (
+                      <Card key={report.id} className="bg-white border-[#E2DDD3] rounded-xl p-3.5 space-y-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0 flex-1">
+                            <h4 className="font-semibold text-sm text-[#141A16] truncate">{report.title}</h4>
+                            <p className="text-xs text-[#57605A] line-clamp-2 mt-0.5">{report.location}</p>
+                          </div>
+                          <Badge className={`text-[11px] shrink-0 border ${getStatusColor(report.status)}`}>
+                            {report.status}
+                          </Badge>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 pt-1">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleConfirmCommunityIssue(report)}
+                            className={`h-8 gap-1.5 text-xs ${
+                              hasConfirmed
+                                ? "bg-[#1A5E3B] text-white border-[#1A5E3B] hover:bg-[#14492D]"
+                                : "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A] hover:bg-[#FEF3C7]"
+                            }`}
+                          >
+                            <ThumbsUp className="w-3.5 h-3.5" />
+                            {hasConfirmed ? "Confirmed" : "Confirm Issue"} ({count})
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => { setSelectedReport(report); setIsDetailOpen(true); }}
+                            className="h-8 text-xs text-[#57605A]"
+                          >
+                            View
+                          </Button>
+                        </div>
+                      </Card>
+                    )
+                  })}
+              </div>
+            </div>
+          </TabsContent>
+        </Tabs>
 
         {/* Report Details Modal */}
         <Dialog open={isDetailOpen} onOpenChange={setIsDetailOpen}>
