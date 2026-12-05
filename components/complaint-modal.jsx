@@ -35,24 +35,46 @@ export function ComplaintModal({ userEmail, report }) {
                 messageBody += `\n\n--- Related Report Details ---\nTitle: ${report.title}\nDescription: ${report.description}\nLocation: ${report.location}\nReport ID: ${report.id}`
             }
 
-            // Web3Forms submission
-            const response = await fetch("https://api.web3forms.com/submit", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Accept: "application/json",
-                },
-                body: JSON.stringify({
-                    access_key: process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY,
-                    email: userEmail,
-                    message: messageBody,
-                    subject: report ? `Complaint regarding report: ${report.title}` : `New Complaint from ${userEmail}`,
-                    from_name: "CivicX Complaint System",
-                }),
-            })
+            const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY
+            let sent = false
 
-            if (!response.ok) {
-                throw new Error("Failed to send complaint")
+            if (accessKey) {
+                try {
+                    const response = await fetch("https://api.web3forms.com/submit", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            Accept: "application/json",
+                        },
+                        body: JSON.stringify({
+                            access_key: accessKey,
+                            email: userEmail || "citizen@civicx.com",
+                            message: messageBody,
+                            subject: report ? `Complaint regarding report: ${report.title}` : `New Complaint from ${userEmail || "Citizen"}`,
+                            from_name: "CivicX Complaint System",
+                        }),
+                    })
+                    const result = await response.json().catch(() => ({}))
+                    if (response.ok && result.success !== false) {
+                        sent = true
+                    }
+                } catch (web3Err) {
+                    console.warn("Web3Forms failed, trying local API fallback:", web3Err)
+                }
+            }
+
+            if (!sent) {
+                const fallbackRes = await fetch("/api/send-complaint", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        complaint: messageBody,
+                        userEmail: userEmail || "citizen@civicx.com",
+                    }),
+                })
+                if (!fallbackRes.ok) {
+                    throw new Error("Failed to send complaint")
+                }
             }
 
             toast.success("Complaint sent successfully")

@@ -4,6 +4,7 @@ import { Instrument_Sans, Newsreader, JetBrains_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 
 import { Suspense } from "react"
+import { Toaster } from "sonner"
 import "./globals.css"
 
 const instrumentSans = Instrument_Sans({
@@ -40,6 +41,7 @@ export default function RootLayout({
         <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#F6F4EF] text-[#57605A] text-sm">Loading...</div>}>
           {children}
         </Suspense>
+        <Toaster position="top-right" richColors />
         <Analytics />
       </body>
     </html>
