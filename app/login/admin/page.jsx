@@ -101,7 +101,7 @@ export default function AdminLogin() {
 
       <div className="flex-1 flex items-center justify-center px-4 py-10">
         <div className="w-full max-w-md animate-enter">
-          <Card className="bg-white border-[#D5E3DA] shadow-[0_8px_28px_rgba(20,26,22,0.07)] rounded-2xl overflow-hidden py-0 gap-0">
+          <Card className="bg-white border-[#D5E3DA]/80 shadow-[0_28px_60px_-15px_rgba(20,26,22,0.22),0_10px_24px_-8px_rgba(30,58,138,0.14)] hover:-translate-y-1 hover:shadow-[0_34px_70px_-15px_rgba(20,26,22,0.28),0_14px_28px_-8px_rgba(30,58,138,0.18)] transition-all duration-300 rounded-2xl overflow-hidden py-0 gap-0">
             <CardHeader className="bg-[#1E3A8A] text-white px-6 py-5">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
