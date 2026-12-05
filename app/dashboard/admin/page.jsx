@@ -518,7 +518,7 @@ export default function AdminDashboard() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-white border-[#E2DDD3] h-[320px] sm:h-[400px] lg:h-auto lg:flex-grow overflow-hidden rounded-xl">
+                <Card className="bg-white border-[#E2DDD3] h-[320px] sm:h-[400px] lg:h-auto lg:flex-grow overflow-hidden rounded-xl py-0 gap-0">
                   <CardContent className="p-0 h-full">
                     <AdminMap
                       reports={reports}
@@ -533,14 +533,14 @@ export default function AdminDashboard() {
 
               {/* Selected Report Preview */}
               <div className="h-full overflow-y-auto">
-                <Card className="bg-white border-[#E2DDD3] h-full flex flex-col rounded-xl">
-                  <CardHeader className="border-b border-[#E2DDD3] bg-[#FAF9F6] pb-4">
+                <Card className="bg-white border-[#E2DDD3] h-full flex flex-col rounded-xl overflow-hidden py-0 gap-0">
+                  <CardHeader className="border-b border-[#E2DDD3] bg-[#FAF9F6] px-5 py-4">
                     <CardTitle className="text-base font-semibold text-[#141A16] flex items-center gap-2">
                       <MapIcon className="w-4 h-4 text-[#1A5E3B]" />
                       {selectedMapReport ? "Selected Report" : "Live Incident Map"}
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="flex-grow overflow-y-auto pt-4">
+                  <CardContent className="flex-grow overflow-y-auto p-5">
                     {selectedMapReport ? (
                       <div className="space-y-4">
                         <div className="aspect-video bg-[#EDE9E0] rounded-lg overflow-hidden flex items-center justify-center border border-[#E2DDD3]">
