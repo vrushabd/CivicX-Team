@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { NotificationSystem } from "@/components/notifications/notification-system"
+import { BeforeAfterSlider, formatResolutionTime } from "@/components/before-after-slider"
 import {
   Dialog,
   DialogContent,
@@ -1008,15 +1009,29 @@ export default function AdminDashboard() {
                     </div>
                   )}
                   {selectedReport.completionImage && (
-                    <div className="p-4 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-2">
-                      <h4 className="font-semibold text-[#065F46] flex items-center gap-1.5">
-                        <CheckCircle className="w-4 h-4" /> Completion Photo
-                      </h4>
-                      <img
-                        src={selectedReport.completionImage || "/placeholder.svg"}
-                        alt="Completion proof"
-                        className="w-full max-h-72 object-cover rounded-lg border border-[#A7F3D0]"
-                      />
+                    <div className="p-4 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="font-semibold text-[#065F46] flex items-center gap-1.5">
+                          <CheckCircle className="w-4 h-4" /> Completion Photo
+                        </h4>
+                        {formatResolutionTime(selectedReport.createdAt, selectedReport.completedAt) && (
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-white text-[#1A5E3B] border border-[#A7F3D0]">
+                            {formatResolutionTime(selectedReport.createdAt, selectedReport.completedAt)}
+                          </span>
+                        )}
+                      </div>
+                      {selectedReport.image ? (
+                        <BeforeAfterSlider
+                          beforeSrc={selectedReport.image}
+                          afterSrc={selectedReport.completionImage}
+                        />
+                      ) : (
+                        <img
+                          src={selectedReport.completionImage || "/placeholder.svg"}
+                          alt="Completion proof"
+                          className="w-full max-h-72 object-cover rounded-lg border border-[#A7F3D0]"
+                        />
+                      )}
                       {selectedReport.completionNotes && (
                         <p className="text-[#141A16] text-xs pt-1">{selectedReport.completionNotes}</p>
                       )}

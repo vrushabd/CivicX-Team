@@ -53,6 +53,7 @@ export default function NewReport() {
   const [existingReports, setExistingReports] = useState([]);
   const [nearbyMatches, setNearbyMatches] = useState([]);
   const [confirmedMap, setConfirmedMap] = useState({});
+  const [draftRestored, setDraftRestored] = useState(false);
 
   const [preselectedImageUrl, setPreselectedImageUrl] = useState(null);
   const [preselectedVideoUrl, setPreselectedVideoUrl] = useState(null);
@@ -77,10 +78,53 @@ export default function NewReport() {
     }
 
     setConfirmedMap(getReportConfirmations());
+
+    try {
+      const savedDraft = localStorage.getItem("civicx_report_draft");
+      if (savedDraft) {
+        const parsed = JSON.parse(savedDraft);
+        if (parsed.title || parsed.location || parsed.description) {
+          setFormData((prev) => ({
+            ...prev,
+            title: parsed.title || "",
+            description: parsed.description || "",
+            type: parsed.type || "garbage",
+            severity: parsed.severity || "medium",
+            location: parsed.location || "",
+            coords: parsed.coords || null,
+          }));
+          setDraftRestored(true);
+        }
+      }
+    } catch {
+      // ignore invalid draft
+    }
+
     getReports()
       .then((all) => setExistingReports(all || []))
       .catch(() => {});
   }, [router]);
+
+  // Auto-save form draft locally
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!formData.title && !formData.location && !formData.description) return;
+    try {
+      localStorage.setItem(
+        "civicx_report_draft",
+        JSON.stringify({
+          title: formData.title,
+          description: formData.description,
+          type: formData.type,
+          severity: formData.severity,
+          location: formData.location,
+          coords: formData.coords,
+        })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [formData.title, formData.description, formData.type, formData.severity, formData.location, formData.coords]);
 
   // Check for nearby open reports to prevent duplicates
   useEffect(() => {
@@ -299,6 +343,7 @@ export default function NewReport() {
         reportId: reportId
       });
 
+      localStorage.removeItem("civicx_report_draft");
       alert("Report submitted successfully!");
       router.push("/dashboard/user");
     } catch (error) {
@@ -335,6 +380,22 @@ export default function NewReport() {
           </CardHeader>
 
           <CardContent className="pt-6">
+            {draftRestored && (
+              <div className="mb-5 p-3 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-between gap-2 text-xs text-[#1E40AF]">
+                <span>Saved draft restored automatically.</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    localStorage.removeItem("civicx_report_draft");
+                    setFormData((p) => ({ ...p, title: "", description: "", type: "garbage", severity: "medium", location: "", coords: null }));
+                    setDraftRestored(false);
+                  }}
+                  className="font-semibold hover:underline"
+                >
+                  Clear Draft
+                </button>
+              </div>
+            )}
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* TITLE */}
               <div className="space-y-1.5">

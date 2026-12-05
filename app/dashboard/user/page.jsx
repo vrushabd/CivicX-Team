@@ -18,7 +18,8 @@ import {
 } from "@/components/ui/dialog"
 import { NotificationSystem } from "@/components/notifications/notification-system"
 import { ComplaintModal } from "@/components/complaint-modal"
-import { Plus, MapPin, Clock, CheckCircle, AlertCircle, LogOut, Leaf, Search, RefreshCw, Eye, ExternalLink, Copy, Check, Calendar, ThumbsUp, Map as MapIcon } from "lucide-react"
+import { BeforeAfterSlider, formatResolutionTime } from "@/components/before-after-slider"
+import { Plus, MapPin, Clock, CheckCircle, AlertCircle, LogOut, Leaf, Search, RefreshCw, Eye, ExternalLink, Copy, Check, Calendar, ThumbsUp, Map as MapIcon, Award } from "lucide-react"
 import { getUserReports, getReports, confirmReport, getReportConfirmations } from "@/lib/data-service"
 
 const CommunityMap = nextDynamic(() => import("@/components/map/AdminMap"), {
@@ -210,6 +211,39 @@ export default function UserDashboard() {
           </div>
         </div>
 
+        {/* Civic Impact & Achievement Badges */}
+        {(() => {
+          const confirmedCount = Object.values(confirmations).filter((c) => userEmail && c.users?.includes(userEmail)).length
+          const completedCount = reports.filter((r) => r.status === "completed").length
+          const badges = [
+            { id: "first", label: "First Reporter", unlocked: reports.length >= 1, color: "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]" },
+            { id: "clean", label: "Clean Street", unlocked: completedCount >= 1, color: "bg-[#EFF6FF] text-[#1E40AF] border-[#BFDBFE]" },
+            { id: "helper", label: "Community Helper", unlocked: confirmedCount >= 1, color: "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]" },
+            { id: "watcher", label: "Active Watcher (3+)", unlocked: reports.length >= 3, color: "bg-[#F3E8FF] text-[#6B21A8] border-[#E9D5FF]" },
+          ]
+          return (
+            <div className="bg-white border border-[#E2DDD3] rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#141A16]">
+                <Award className="w-4 h-4 text-[#D97706]" />
+                <span>Civic Impact Badges</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {badges.map((b) => (
+                  <span
+                    key={b.id}
+                    className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-opacity ${
+                      b.unlocked ? b.color : "bg-[#FAF9F6] text-[#8A928C] border-[#E2DDD3] opacity-60"
+                    }`}
+                  >
+                    {b.unlocked ? "★ " : "○ "}
+                    {b.label}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )
+        })()}
+
         {/* Tabs: My Reports vs Community Map */}
         <Tabs defaultValue="my-reports" className="space-y-6">
           <TabsList className="grid w-full max-w-md grid-cols-2 bg-[#E2ECE6] border border-[#C6DFCF] p-1 rounded-lg">
@@ -392,6 +426,9 @@ export default function UserDashboard() {
                       )}
                       {report.completedAt && (
                         <p className="text-xs text-[#57605A] mt-2.5 text-right tabular-nums">
+                          {formatResolutionTime(report.createdAt, report.completedAt)
+                            ? `${formatResolutionTime(report.createdAt, report.completedAt)} · `
+                            : ""}
                           Completed on {new Date(report.completedAt).toLocaleDateString()}
                         </p>
                       )}
@@ -593,15 +630,29 @@ export default function UserDashboard() {
                 )}
 
                 {selectedReport.status === "completed" && selectedReport.completionImage && (
-                  <div className="p-4 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-2">
-                    <h4 className="font-semibold text-[#065F46] flex items-center gap-1.5">
-                      <CheckCircle className="w-4 h-4" /> Completion Verified
-                    </h4>
-                    <img
-                      src={selectedReport.completionImage}
-                      alt="Completion proof"
-                      className="w-full max-h-72 object-cover rounded-lg border border-[#A7F3D0]"
-                    />
+                  <div className="p-4 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="font-semibold text-[#065F46] flex items-center gap-1.5">
+                        <CheckCircle className="w-4 h-4" /> Completion Verified
+                      </h4>
+                      {formatResolutionTime(selectedReport.createdAt, selectedReport.completedAt) && (
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-white text-[#1A5E3B] border border-[#A7F3D0]">
+                          {formatResolutionTime(selectedReport.createdAt, selectedReport.completedAt)}
+                        </span>
+                      )}
+                    </div>
+                    {selectedReport.image ? (
+                      <BeforeAfterSlider
+                        beforeSrc={selectedReport.image}
+                        afterSrc={selectedReport.completionImage}
+                      />
+                    ) : (
+                      <img
+                        src={selectedReport.completionImage}
+                        alt="Completion proof"
+                        className="w-full max-h-72 object-cover rounded-lg border border-[#A7F3D0]"
+                      />
+                    )}
                     {selectedReport.completionNotes && (
                       <p className="text-[#141A16] text-xs pt-1">{selectedReport.completionNotes}</p>
                     )}
